@@ -18,6 +18,10 @@
   let profileMenuOpen = false;
   let profileMenuEl: HTMLDivElement | null = null;
 
+  const isStandalone =
+    import.meta.env.VITE_SINGLEFILE === 'true' ||
+    (typeof window !== 'undefined' && window.location.protocol === 'file:');
+
   const navItems = [
     { id: 'portfolio', label: 'Portfolio', icon: FolderKanban },
     { id: 'command_centre', label: 'Study Overview', icon: LayoutDashboard },
@@ -75,19 +79,28 @@
         </div>
       </button>
 
-      <div class="relative">
-        <select
-          aria-label="Version"
-          value="v3"
-          on:change={switchVersion}
-          class="appearance-none cursor-pointer rounded-lg border border-slate-200 bg-slate-100 py-1 pl-2 pr-5 text-xs font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-600"
+      {#if isStandalone}
+        <span
+          class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700"
+          title="DBLock AI v3 Standalone"
         >
-          <option value="v1">v1</option>
-          <option value="V2">V2</option>
-          <option value="v3">v3</option>
-        </select>
-        <ChevronDown size={12} class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-      </div>
+          v3
+        </span>
+      {:else}
+        <div class="relative">
+          <select
+            aria-label="Version"
+            value="v3"
+            on:change={switchVersion}
+            class="appearance-none cursor-pointer rounded-lg border border-slate-200 bg-slate-100 py-1 pl-2 pr-5 text-xs font-semibold text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-600"
+          >
+            <option value="v1">v1</option>
+            <option value="V2">V2</option>
+            <option value="v3">v3</option>
+          </select>
+          <ChevronDown size={12} class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+        </div>
+      {/if}
     </div>
 
     <!-- Center: Primary Navigation Tabs -->

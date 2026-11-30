@@ -8,6 +8,7 @@
     "build": "node scripts/build-versions.mjs",
     "build:v2": "vite build",
     "build:v1": "node scripts/build-versions.mjs --v1-only",
+    "build:downloads": "node scripts/build-versions.mjs --downloads-only",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
   },
