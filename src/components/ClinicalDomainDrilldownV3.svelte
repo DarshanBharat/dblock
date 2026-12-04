@@ -297,6 +297,33 @@
   $: segmentSiteIds = new Set(segmentPendingRecords.map((r) => r.siteId));
   $: segmentSubjectIds = new Set(segmentPendingRecords.map((r) => r.subjectId));
 
+  $: codingDictSplit = (() => {
+    let meddra = 0;
+    let whodrug = 0;
+    for (const r of segmentPendingRecords) {
+      const hay = `${r.segmentLabel} ${r.visit} ${r.form} ${r.issue}`.toLowerCase();
+      if (hay.includes('whodrug') || hay.includes('concomitant') || r.visit === 'CM') {
+        whodrug++;
+      } else {
+        meddra++;
+      }
+    }
+    const total = meddra + whodrug;
+    const meddraPct = total > 0 ? Math.round((meddra / total) * 100) : 0;
+    const whodrugPct = total > 0 ? 100 - meddraPct : 0;
+    return { meddra, whodrug, meddraPct, whodrugPct };
+  })();
+
+  $: piPendingSubjectPct =
+    V3_STUDY_META.enrolledSubjects > 0
+      ? Math.round((segmentSubjectCount / V3_STUDY_META.enrolledSubjects) * 100)
+      : 0;
+  $: piSignedSubjectCount = Math.max(0, V3_STUDY_META.enrolledSubjects - segmentSubjectCount);
+
+  $: if (currentDomain.id === 'sdv' && subTab === 'site') {
+    subTab = 'subject';
+  }
+
   $: filteredBreakdown = scopedBreakdownRows
     .filter((r) => {
       const q = searchQuery.trim().toLowerCase();
@@ -1156,62 +1183,120 @@
             </div>
           {/if}
 
-          <button
-            type="button"
-            on:click={() => { subTab = 'details'; criticalityFilters = !isCriticalOnlyDomain && isCriticalScope ? ['Critical'] : []; pendingPage = 1; }}
-            title="Click to inspect all {segmentPendingRecords.length} {!isCriticalOnlyDomain && isCriticalScope ? 'critical ' : ''}pending records"
-            class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
-          >
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[11px] font-medium text-slate-500 truncate">
-                {selectedDonutSegments.length === 1
-                  ? selectedDonutSegments[0]
-                  : !isCriticalOnlyDomain && isCriticalScope
-                  ? `Critical ${currentDomain.kpi2Label}`
-                  : currentDomain.kpi2Label}
-              </span>
-              {#if !isCriticalOnlyDomain}
-                <span class="px-1.5 py-0.25 rounded text-[9px] font-bold shrink-0 {isCriticalScope ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-200/80 text-slate-700'}">
-                  {isCriticalScope ? 'Critical Only' : 'All Pending'}
+          {#if currentDomain.id === 'pi_signatures'}
+            <button
+              type="button"
+              on:click={() => { subTab = 'subject'; subjectPage = 1; }}
+              title="Click to inspect all {segmentSubjectCount} subjects with pending signatures"
+              class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-medium text-slate-500 truncate">
+                  {selectedDonutSegments.length === 1
+                    ? `${selectedDonutSegments[0]} · Subjects`
+                    : 'Subjects with Pending Signatures'}
                 </span>
-              {/if}
-            </div>
-            <div class="mt-0.5 flex flex-wrap items-baseline gap-1.5">
-              <span class="text-xl font-bold text-slate-900">{segmentPendingRecords.length.toLocaleString()}</span>
-              <span class="text-xs font-semibold text-slate-400">
-                / {domainTotalExpected.toLocaleString()} {!isCriticalOnlyDomain && isCriticalScope ? 'critical' : 'total'}
-              </span>
-              <span class="text-[10px] font-bold text-rose-600">({domainRemainingPct}% left)</span>
-            </div>
-            <div class="mt-2 text-[11px] text-slate-500">
-              <strong class="text-slate-700">{domainTotalCompleted.toLocaleString()}</strong> {!isCriticalOnlyDomain && isCriticalScope ? 'critical completed' : 'completed'} · {segmentSubjectCount} subjects
-            </div>
-          </button>
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                <span class="text-xl font-bold text-slate-900">{segmentSubjectCount.toLocaleString()}</span>
+                <span class="text-xs font-semibold text-slate-400">
+                  / {V3_STUDY_META.enrolledSubjects.toLocaleString()} subjects
+                </span>
+                <span class="text-[10px] font-bold text-rose-600">({piPendingSubjectPct}% left)</span>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-500">
+                <strong class="text-slate-700">{piSignedSubjectCount.toLocaleString()}</strong> signed · {segmentPendingRecords.length} pending forms
+              </div>
+            </button>
+          {:else}
+            <button
+              type="button"
+              on:click={() => { subTab = 'details'; criticalityFilters = !isCriticalOnlyDomain && isCriticalScope ? ['Critical'] : []; pendingPage = 1; }}
+              title="Click to inspect all {segmentPendingRecords.length} {!isCriticalOnlyDomain && isCriticalScope ? 'critical ' : ''}pending records"
+              class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-medium text-slate-500 truncate">
+                  {selectedDonutSegments.length === 1
+                    ? selectedDonutSegments[0]
+                    : !isCriticalOnlyDomain && isCriticalScope
+                    ? `Critical ${currentDomain.kpi2Label}`
+                    : currentDomain.kpi2Label}
+                </span>
+                {#if !isCriticalOnlyDomain}
+                  <span class="px-1.5 py-0.25 rounded text-[9px] font-bold shrink-0 {isCriticalScope ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-200/80 text-slate-700'}">
+                    {isCriticalScope ? 'Critical Only' : 'All Pending'}
+                  </span>
+                {/if}
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                <span class="text-xl font-bold text-slate-900">{segmentPendingRecords.length.toLocaleString()}</span>
+                <span class="text-xs font-semibold text-slate-400">
+                  / {domainTotalExpected.toLocaleString()} {!isCriticalOnlyDomain && isCriticalScope ? 'critical' : 'total'}
+                </span>
+                <span class="text-[10px] font-bold text-rose-600">({domainRemainingPct}% left)</span>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-500">
+                <strong class="text-slate-700">{domainTotalCompleted.toLocaleString()}</strong> {!isCriticalOnlyDomain && isCriticalScope ? 'critical completed' : 'completed'} · {segmentSubjectCount} subjects
+              </div>
+            </button>
+          {/if}
 
-          <button
-            type="button"
-            on:click={() => { subTab = 'site'; onlyCriticalSites = !isCriticalOnlyDomain && isCriticalScope; }}
-            title="Click to inspect affected {currentDomain.id === 'external_data' ? 'sources' : 'sites'}"
-            class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
-          >
-            <div class="text-[11px] font-medium text-slate-500">
-              {#if !isCriticalOnlyDomain && isCriticalScope}
-                {currentDomain.id === 'external_data' ? 'Sources with Critical Pending' : 'Sites with Critical Pending'}
-              {:else}
-                {currentDomain.id === 'external_data' ? 'Sources with Pending Items' : 'Sites with Pending Items'}
-              {/if}
-            </div>
-            <div class="mt-0.5 text-xl font-bold text-slate-900">
-              {sitesWithScopedPending.length} / {consistentBreakdownRows.length}
-            </div>
-            <div class="mt-2 text-[11px] text-slate-500 truncate">
-              {#if sitesWithScopedPending.length > 0}
-                {sitesWithScopedPending.slice(0, 3).map((r) => currentDomain.id === 'external_data' ? r.country : `Site ${r.siteId} (${isCriticalScope ? r.criticalItems : r.incomplete})`).join(', ')}
-              {:else}
-                No pending items open
-              {/if}
-            </div>
-          </button>
+          {#if currentDomain.id === 'coding'}
+            <button
+              type="button"
+              on:click={() => { subTab = 'details'; pendingPage = 1; }}
+              title="Click to inspect pending MedDRA and WHODrug coding terms"
+              class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+            >
+              <div class="text-[11px] font-medium text-slate-500">MedDRA / WHODrug Split</div>
+              <div class="mt-0.5 flex items-baseline gap-2 text-base font-bold">
+                <span class="text-blue-700">{codingDictSplit.meddra} <span class="text-[11px] font-semibold text-slate-500">MedDRA</span></span>
+                <span class="text-slate-300 font-normal">/</span>
+                <span class="text-violet-700">{codingDictSplit.whodrug} <span class="text-[11px] font-semibold text-slate-500">WHODrug</span></span>
+              </div>
+              <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden flex">
+                <div class="h-full bg-blue-500 transition-all" style="width: {codingDictSplit.meddraPct}%"></div>
+                <div class="h-full bg-violet-500 transition-all" style="width: {codingDictSplit.whodrugPct}%"></div>
+              </div>
+              <div class="mt-1 text-[10px] text-slate-500">
+                MedDRA <strong class="text-slate-700">{codingDictSplit.meddraPct}%</strong> · WHODrug <strong class="text-slate-700">{codingDictSplit.whodrugPct}%</strong>
+              </div>
+            </button>
+          {:else}
+            <button
+              type="button"
+              on:click={() => {
+                if (currentDomain.id === 'sdv') {
+                  subTab = 'subject';
+                  subjectPage = 1;
+                } else {
+                  subTab = 'site';
+                  onlyCriticalSites = !isCriticalOnlyDomain && isCriticalScope;
+                }
+              }}
+              title="Click to inspect affected {currentDomain.id === 'external_data' ? 'sources' : currentDomain.id === 'sdv' ? 'subjects' : 'sites'}"
+              class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+            >
+              <div class="text-[11px] font-medium text-slate-500">
+                {#if !isCriticalOnlyDomain && isCriticalScope}
+                  {currentDomain.id === 'external_data' ? 'Sources with Critical Pending' : 'Sites with Critical Pending'}
+                {:else}
+                  {currentDomain.id === 'external_data' ? 'Sources with Pending Items' : 'Sites with Pending Items'}
+                {/if}
+              </div>
+              <div class="mt-0.5 text-xl font-bold text-slate-900">
+                {sitesWithScopedPending.length} / {consistentBreakdownRows.length}
+              </div>
+              <div class="mt-2 text-[11px] text-slate-500 truncate">
+                {#if sitesWithScopedPending.length > 0}
+                  {sitesWithScopedPending.slice(0, 3).map((r) => currentDomain.id === 'external_data' ? r.country : `Site ${r.siteId} (${isCriticalScope ? r.criticalItems : r.incomplete})`).join(', ')}
+                {:else}
+                  No pending items open
+                {/if}
+              </div>
+            </button>
+          {/if}
 
           <button
             type="button"
@@ -1527,14 +1612,16 @@
         <!-- Sub-tabs & Sort Header -->
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <div class="flex items-center gap-4 text-xs font-semibold">
-            <button
-              type="button"
-              on:click={() => { subTab = 'site'; countryFilters = []; }}
-              class="pb-1 border-b-2 cursor-pointer inline-flex items-center gap-1.5 transition-colors {subTab === 'site' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}"
-            >
-              <span>{currentDomain.breakdownTitle}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {subTab === 'site' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}">{filteredBreakdown.length}</span>
-            </button>
+            {#if currentDomain.id !== 'sdv'}
+              <button
+                type="button"
+                on:click={() => { subTab = 'site'; countryFilters = []; }}
+                class="pb-1 border-b-2 cursor-pointer inline-flex items-center gap-1.5 transition-colors {subTab === 'site' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}"
+              >
+                <span>{currentDomain.breakdownTitle}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {subTab === 'site' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}">{filteredBreakdown.length}</span>
+              </button>
+            {/if}
             <button
               type="button"
               on:click={() => { subTab = 'subject'; countryFilters = []; ownerFilters = []; subjectPage = 1; }}
