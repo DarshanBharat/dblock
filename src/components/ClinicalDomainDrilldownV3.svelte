@@ -96,6 +96,9 @@
 
   function handleDonutClick(label: string) {
     selectedDonutSegments = toggleArrayItem(selectedDonutSegments, label);
+    if ($readinessScope === 'critical_only') {
+      criticalityFilters = selectedDonutSegments.length > 0 ? ['Critical'] : [];
+    }
     subjectPage = 1;
     pendingPage = 1;
   }
@@ -213,22 +216,56 @@
   $: drawerSubject = drawerSubjectIdx >= 0 ? V3_SUBJECT_ROWS[drawerSubjectIdx] : null;
 
   $: currentDomain = V3_DOMAINS.find((d) => d.id === selectedDomainId) || V3_DOMAINS[0];
+  $: currentDomainDual = getDomainReadinessDual(currentDomain);
 
-  $: breakdownCountries = Array.from(new Set(currentDomain.breakdownRows.map((r) => r.country))).sort();
+  $: consistentBreakdownRows = (() => {
+    if (currentDomain.id === 'external_data') {
+      return currentDomain.breakdownRows;
+    }
+    const totalBySite = new Map<string, number>();
+    const critBySite = new Map<string, number>();
+    for (const rec of allDomainPendingRecords) {
+      totalBySite.set(rec.siteId, (totalBySite.get(rec.siteId) || 0) + 1);
+      if (rec.criticality === 'Critical') {
+        critBySite.set(rec.siteId, (critBySite.get(rec.siteId) || 0) + 1);
+      }
+    }
+    return currentDomain.breakdownRows.map((row) => {
+      const incomplete = totalBySite.get(row.siteId) || 0;
+      const criticalItems = critBySite.get(row.siteId) || 0;
+      const expected = Math.max(row.expected, incomplete);
+      const complete = Math.max(0, expected - incomplete);
+      const pctComplete = expected > 0 ? Math.round((complete / expected) * 100) : 100;
+      return {
+        ...row,
+        expected,
+        complete,
+        incomplete,
+        pctComplete,
+        criticalItems,
+      };
+    });
+  })();
+
+  $: sitesWithCritical = consistentBreakdownRows
+    .filter((r) => r.criticalItems > 0)
+    .sort((a, b) => b.criticalItems - a.criticalItems);
+
+  $: breakdownCountries = Array.from(new Set(consistentBreakdownRows.map((r) => r.country))).sort();
   $: siteStatusCounts = {
-    all: currentDomain.breakdownRows.length,
-    'High risk': currentDomain.breakdownRows.filter((r) => r.status === 'High risk').length,
-    'At risk': currentDomain.breakdownRows.filter((r) => r.status === 'At risk').length,
-    'On track': currentDomain.breakdownRows.filter((r) => r.status === 'On track').length,
+    all: consistentBreakdownRows.length,
+    'High risk': consistentBreakdownRows.filter((r) => r.status === 'High risk').length,
+    'At risk': consistentBreakdownRows.filter((r) => r.status === 'At risk').length,
+    'On track': consistentBreakdownRows.filter((r) => r.status === 'On track').length,
   };
 
   $: segmentPendingRecords = selectedDonutSegments.length > 0
-    ? allDomainPendingRecords.filter((r) => selectedDonutSegments.includes(r.segmentLabel))
-    : allDomainPendingRecords;
+    ? scopedDonutRecords.filter((r) => selectedDonutSegments.includes(r.segmentLabel))
+    : scopedDonutRecords;
   $: segmentSiteIds = new Set(segmentPendingRecords.map((r) => r.siteId));
   $: segmentSubjectIds = new Set(segmentPendingRecords.map((r) => r.subjectId));
 
-  $: filteredBreakdown = currentDomain.breakdownRows
+  $: filteredBreakdown = consistentBreakdownRows
     .filter((r) => {
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
@@ -517,11 +554,7 @@
         const owner = tpl.owners[i % tpl.owners.length];
         const daysOpen = Math.max(1, ((i * 7 + Number(subj.siteId)) % 14) + 1);
         const criticality: 'Critical' | 'High' | 'Medium' =
-          i < Math.max(2, Math.round(needed * 0.1))
-            ? 'Critical'
-            : i < Math.round(needed * 0.4)
-            ? 'High'
-            : 'Medium';
+          i < Math.round(needed * 0.4) ? 'High' : 'Medium';
 
         records.push({
           id: `${tpl.prefix}-${String(baseRecords.length + i + 1).padStart(4, '0')}`,
@@ -540,6 +573,42 @@
       }
     }
 
+    // Enforce exact critical pending count matching DOMAIN_CRITICAL_BREAKDOWN
+    const targetCritical = Math.min(records.length, currentDomainDual.criticalPending);
+    if (currentDomain.id === 'external_data') {
+      // Match external_data source breakdown criticalItems exactly (24, 14, 6, 4, 0)
+      const segCriticalQuota: Record<string, number> = {
+        'Central Lab': 24,
+        'Imaging': 14,
+        'eCOA / ePRO': 6,
+        'IRT / Drug Supply': 4,
+        'Other Vendors': 0,
+      };
+      const usedBySeg: Record<string, number> = {};
+      for (const r of records) {
+        const quota = segCriticalQuota[r.segmentLabel] ?? 0;
+        const used = usedBySeg[r.segmentLabel] ?? 0;
+        if (used < quota) {
+          r.criticality = 'Critical';
+          usedBySeg[r.segmentLabel] = used + 1;
+        } else if (r.criticality === 'Critical') {
+          r.criticality = 'High';
+        }
+      }
+    } else {
+      const sortedIdx = records
+        .map((r, idx) => ({ idx, curated: curatedIds.has(r.id) ? 1 : 0, isCrit: r.criticality === 'Critical' ? 1 : 0, days: r.daysOpen }))
+        .sort((a, b) => b.curated - a.curated || b.isCrit - a.isCrit || b.days - a.days);
+      const critSet = new Set(sortedIdx.slice(0, targetCritical).map((x) => x.idx));
+      records.forEach((r, idx) => {
+        if (critSet.has(idx)) {
+          r.criticality = 'Critical';
+        } else if (r.criticality === 'Critical') {
+          r.criticality = 'High';
+        }
+      });
+    }
+
     return records.sort((a, b) => {
       const aCurated = curatedIds.has(a.id) ? 1 : 0;
       const bCurated = curatedIds.has(b.id) ? 1 : 0;
@@ -547,6 +616,10 @@
       return (critRank[b.criticality] || 0) - (critRank[a.criticality] || 0) || b.daysOpen - a.daysOpen;
     });
   })();
+
+  $: criticalDomainPendingRecords = allDomainPendingRecords.filter((r) => r.criticality === 'Critical');
+  $: criticalSubjectCount = new Set(criticalDomainPendingRecords.map((r) => r.subjectId)).size;
+  $: scopedDonutRecords = $readinessScope === 'critical_only' ? criticalDomainPendingRecords : allDomainPendingRecords;
 
   $: pendingSites = Array.from(new Set(allDomainPendingRecords.map((r) => r.siteId))).sort();
   $: pendingOwners = Array.from(new Set(allDomainPendingRecords.map((r) => r.owner).filter(Boolean))).sort();
@@ -702,13 +775,27 @@
     .filter(Boolean)
     .join(' ');
 
-  // Donut chart geometry
+  // Donut chart geometry (derived directly from scopedDonutRecords so counts always match)
   const R = 42;
   const CIRC = 2 * Math.PI * R;
+  $: activeDonutSegments = (() => {
+    const counts = new Map<string, number>();
+    for (const r of scopedDonutRecords) {
+      counts.set(r.segmentLabel, (counts.get(r.segmentLabel) || 0) + 1);
+    }
+    const total = scopedDonutRecords.length;
+    return currentDomain.donutSegments.map((seg) => {
+      const count = counts.get(seg.label) || 0;
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+      return { ...seg, count, pct };
+    });
+  })();
   $: donutArcs = (() => {
     let offset = 0;
-    return currentDomain.donutSegments.map((seg) => {
-      const len = (seg.pct / 100) * CIRC;
+    const total = scopedDonutRecords.length;
+    return activeDonutSegments.map((seg) => {
+      const share = total > 0 ? seg.count / total : 0;
+      const len = share * CIRC;
       const arc = { ...seg, dasharray: `${len} ${CIRC - len}`, dashoffset: -offset };
       offset += len;
       return arc;
@@ -983,20 +1070,45 @@
             </div>
           {/if}
 
-          <div class="rounded-lg border border-slate-200/80 p-2.5 bg-slate-50/50">
-            <div class="text-[11px] font-medium text-slate-500">{currentDomain.kpi2Label}</div>
-            <div class="mt-0.5 flex items-baseline gap-2">
-              <span class="text-xl font-bold text-slate-900">{currentDomain.kpi2Value}</span>
-              <span class="text-[11px] font-semibold text-rose-600">{currentDomain.kpi2Delta}</span>
+          <button
+            type="button"
+            on:click={() => { subTab = 'details'; criticalityFilters = ['Critical']; pendingPage = 1; }}
+            title="Click to inspect all {criticalDomainPendingRecords.length} critical pending records"
+            class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-medium text-slate-500 truncate">Critical {currentDomain.kpi2Label}</span>
+              <span class="px-1.5 py-0.25 rounded text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">Critical Only</span>
             </div>
-            <div class="mt-2 text-[11px] text-slate-500">{currentDomain.kpi2Sub}</div>
-          </div>
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <span class="text-xl font-bold text-slate-900">{criticalDomainPendingRecords.length}</span>
+              <span class="text-[10px] font-semibold text-slate-400">of {allDomainPendingRecords.length} total</span>
+            </div>
+            <div class="mt-2 text-[11px] text-slate-500">
+              Across {criticalSubjectCount} subjects · {Math.max(0, allDomainPendingRecords.length - criticalDomainPendingRecords.length)} non-critical
+            </div>
+          </button>
 
-          <div class="rounded-lg border border-slate-200/80 p-2.5 bg-slate-50/50">
-            <div class="text-[11px] font-medium text-slate-500">{currentDomain.kpi3Label}</div>
-            <div class="mt-0.5 text-xl font-bold text-slate-900">{currentDomain.kpi3Value}</div>
-            <div class="mt-2 text-[11px] text-slate-500">{currentDomain.kpi3Sub}</div>
-          </div>
+          <button
+            type="button"
+            on:click={() => { subTab = 'site'; onlyCriticalSites = true; }}
+            title="Click to filter breakdown to {currentDomain.id === 'external_data' ? 'sources' : 'sites'} with critical pending items"
+            class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+          >
+            <div class="text-[11px] font-medium text-slate-500">
+              {currentDomain.id === 'external_data' ? 'Sources with Critical Pending' : 'Sites with Critical Pending'}
+            </div>
+            <div class="mt-0.5 text-xl font-bold text-slate-900">
+              {sitesWithCritical.length} / {consistentBreakdownRows.length}
+            </div>
+            <div class="mt-2 text-[11px] text-slate-500 truncate">
+              {#if sitesWithCritical.length > 0}
+                {sitesWithCritical.slice(0, 3).map((r) => currentDomain.id === 'external_data' ? r.country : `Site ${r.siteId} (${r.criticalItems})`).join(', ')}
+              {:else}
+                No critical items open
+              {/if}
+            </div>
+          </button>
 
           <div class="rounded-lg border border-slate-200/80 p-2.5 bg-slate-50/50">
             <div class="text-[11px] font-medium text-slate-500">Predicted Completion Date</div>
@@ -1172,7 +1284,12 @@
           on:mouseleave={() => (hoveredDonutIdx = null)}
         >
           <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
-            <h3 class="text-xs font-bold text-slate-900 truncate">{currentDomain.donutTitle}</h3>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h3 class="text-xs font-bold text-slate-900 truncate">{currentDomain.donutTitle}</h3>
+              <span class="px-1.5 py-0.25 rounded text-[9px] font-bold shrink-0 {$readinessScope === 'critical_only' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600'}">
+                {$readinessScope === 'critical_only' ? 'Critical' : 'All'}
+              </span>
+            </div>
             {#if selectedDonutSegments.length > 0}
               <button
                 type="button"
@@ -1183,8 +1300,8 @@
                 <span class="truncate max-w-[100px]">{selectedDonutSegments.length === 1 ? selectedDonutSegments[0] : `${selectedDonutSegments.length} selected`}</span>
                 <X size={10} />
               </button>
-            {:else if hoveredDonutIdx !== null && currentDomain.donutSegments[hoveredDonutIdx]}
-              {@const activeSeg = currentDomain.donutSegments[hoveredDonutIdx]}
+            {:else if hoveredDonutIdx !== null && activeDonutSegments[hoveredDonutIdx]}
+              {@const activeSeg = activeDonutSegments[hoveredDonutIdx]}
               <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700 shrink-0 max-w-[130px] truncate">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:{activeSeg.color}"></span>
                 <span class="truncate">{activeSeg.label}</span>
@@ -1222,27 +1339,27 @@
                   on:keydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleDonutClick(arc.label); } }}
                 />
               {/each}
-              {#if hoveredDonutIdx !== null && currentDomain.donutSegments[hoveredDonutIdx]}
-                {@const activeSeg = currentDomain.donutSegments[hoveredDonutIdx]}
+              {#if hoveredDonutIdx !== null && activeDonutSegments[hoveredDonutIdx]}
+                {@const activeSeg = activeDonutSegments[hoveredDonutIdx]}
                 <text x="55" y="52" text-anchor="middle" font-size="13" font-weight="800" fill={activeSeg.color}>{activeSeg.count}</text>
                 <text x="55" y="64" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">{activeSeg.pct}% share</text>
               {:else if selectedDonutSegments.length === 1}
-                {@const selSeg = currentDomain.donutSegments.find((s) => s.label === selectedDonutSegments[0])}
+                {@const selSeg = activeDonutSegments.find((s) => s.label === selectedDonutSegments[0])}
                 {#if selSeg}
                   <text x="55" y="52" text-anchor="middle" font-size="13" font-weight="800" fill={selSeg.color}>{selSeg.count}</text>
                   <text x="55" y="64" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">{selSeg.pct}% filtered</text>
                 {/if}
               {:else if selectedDonutSegments.length > 1}
-                {@const selCount = currentDomain.donutSegments.filter((s) => selectedDonutSegments.includes(s.label)).reduce((acc, s) => acc + s.count, 0)}
+                {@const selCount = activeDonutSegments.filter((s) => selectedDonutSegments.includes(s.label)).reduce((acc, s) => acc + s.count, 0)}
                 <text x="55" y="52" text-anchor="middle" font-size="13" font-weight="800" fill="#2563eb">{selCount}</text>
                 <text x="55" y="64" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">{selectedDonutSegments.length} slices</text>
               {:else}
-                <text x="55" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">{currentDomain.donutCenterValue}</text>
-                <text x="55" y="65" text-anchor="middle" font-size="8" fill="#64748b">{currentDomain.donutCenterLabel}</text>
+                <text x="55" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">{scopedDonutRecords.length}</text>
+                <text x="55" y="65" text-anchor="middle" font-size="8" fill="#64748b">{$readinessScope === 'critical_only' ? 'critical' : currentDomain.donutCenterLabel}</text>
               {/if}
             </svg>
             <div class="space-y-0.5 flex-1 min-w-0">
-              {#each currentDomain.donutSegments as seg, idx}
+              {#each activeDonutSegments as seg, idx}
                 {@const isHovered = hoveredDonutIdx === idx}
                 {@const isSelected = selectedDonutSegments.includes(seg.label)}
                 {@const isActive = isHovered || isSelected}
@@ -1748,15 +1865,17 @@
         <div class="{subTab === 'details' ? '' : 'pt-3 border-t border-slate-100'}">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-xs font-bold text-slate-900">
-              {subTab === 'details' ? `All Pending Records · ${filteredPendingRecords.length} items` : currentDomain.topPendingTitle}
+              {subTab === 'details'
+                ? `Pending Records · ${filteredPendingRecords.length} items (${pendingCritCounts.Critical} critical)`
+                : `Top Critical Pending Records (${criticalDomainPendingRecords.length})`}
             </h4>
             {#if subTab !== 'details'}
               <button
                 type="button"
-                on:click={() => (subTab = 'details')}
+                on:click={() => { subTab = 'details'; criticalityFilters = ['Critical']; pendingPage = 1; }}
                 class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
-                View All {allDomainPendingRecords.length} Pending Records →
+                View All {criticalDomainPendingRecords.length} Critical ({allDomainPendingRecords.length} Total) →
               </button>
             {:else}
               <button type="button" on:click={() => onSelectTab('subjects')} class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
@@ -1801,7 +1920,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 bg-white">
-                {#each (subTab === 'details' ? pagedPendingRecords : allDomainPendingRecords.slice(0, 10)) as item}
+                {#each (subTab === 'details' ? pagedPendingRecords : criticalDomainPendingRecords.slice(0, 10)) as item}
                   <tr class="hover:bg-blue-50/50 transition-colors cursor-pointer" on:click={() => onSelectSubject(item.subjectId)}>
                     <td class="px-3 py-2 font-mono font-bold text-blue-700 whitespace-nowrap">{item.subjectId}</td>
                     <td class="px-3 py-2 text-slate-600 whitespace-nowrap">{item.siteId}</td>
