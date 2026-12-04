@@ -220,18 +220,30 @@
 
   $: consistentBreakdownRows = (() => {
     if (currentDomain.id === 'external_data') {
-      return currentDomain.breakdownRows;
+      return currentDomain.breakdownRows.map((row) => {
+        const incomplete = $readinessScope === 'critical_only' ? row.criticalItems : row.incomplete;
+        const expected = Math.max(row.expected, incomplete);
+        const complete = Math.max(0, expected - incomplete);
+        const pctComplete = expected > 0 ? Math.round((complete / expected) * 100) : 100;
+        return {
+          ...row,
+          expected,
+          complete,
+          incomplete,
+          pctComplete,
+        };
+      });
     }
-    const totalBySite = new Map<string, number>();
+    const scopedBySite = new Map<string, number>();
     const critBySite = new Map<string, number>();
-    for (const rec of allDomainPendingRecords) {
-      totalBySite.set(rec.siteId, (totalBySite.get(rec.siteId) || 0) + 1);
-      if (rec.criticality === 'Critical') {
-        critBySite.set(rec.siteId, (critBySite.get(rec.siteId) || 0) + 1);
-      }
+    for (const rec of scopedDonutRecords) {
+      scopedBySite.set(rec.siteId, (scopedBySite.get(rec.siteId) || 0) + 1);
+    }
+    for (const rec of criticalDomainPendingRecords) {
+      critBySite.set(rec.siteId, (critBySite.get(rec.siteId) || 0) + 1);
     }
     return currentDomain.breakdownRows.map((row) => {
-      const incomplete = totalBySite.get(row.siteId) || 0;
+      const incomplete = scopedBySite.get(row.siteId) || 0;
       const criticalItems = critBySite.get(row.siteId) || 0;
       const expected = Math.max(row.expected, incomplete);
       const complete = Math.max(0, expected - incomplete);
@@ -247,9 +259,9 @@
     });
   })();
 
-  $: sitesWithCritical = consistentBreakdownRows
-    .filter((r) => r.criticalItems > 0)
-    .sort((a, b) => b.criticalItems - a.criticalItems);
+  $: sitesWithScopedPending = consistentBreakdownRows
+    .filter((r) => ($readinessScope === 'critical_only' ? r.criticalItems > 0 : r.incomplete > 0))
+    .sort((a, b) => ($readinessScope === 'critical_only' ? b.criticalItems - a.criticalItems : b.incomplete - a.incomplete));
 
   $: breakdownCountries = Array.from(new Set(consistentBreakdownRows.map((r) => r.country))).sort();
   $: siteStatusCounts = {
@@ -618,19 +630,24 @@
   })();
 
   $: criticalDomainPendingRecords = allDomainPendingRecords.filter((r) => r.criticality === 'Critical');
-  $: criticalSubjectCount = new Set(criticalDomainPendingRecords.map((r) => r.subjectId)).size;
   $: scopedDonutRecords = $readinessScope === 'critical_only' ? criticalDomainPendingRecords : allDomainPendingRecords;
+  $: scopedSubjectCount = new Set(scopedDonutRecords.map((r) => r.subjectId)).size;
 
-  $: pendingSites = Array.from(new Set(allDomainPendingRecords.map((r) => r.siteId))).sort();
-  $: pendingOwners = Array.from(new Set(allDomainPendingRecords.map((r) => r.owner).filter(Boolean))).sort();
+  // Clear stale High/Medium criticality filters when switching to critical_only scope
+  $: if ($readinessScope === 'critical_only' && criticalityFilters.some((c) => c !== 'Critical')) {
+    criticalityFilters = [];
+  }
+
+  $: pendingSites = Array.from(new Set(scopedDonutRecords.map((r) => r.siteId))).sort();
+  $: pendingOwners = Array.from(new Set(scopedDonutRecords.map((r) => r.owner).filter(Boolean))).sort();
   $: pendingCritCounts = {
-    all: allDomainPendingRecords.length,
-    Critical: allDomainPendingRecords.filter((r) => r.criticality === 'Critical').length,
-    High: allDomainPendingRecords.filter((r) => r.criticality === 'High').length,
-    Medium: allDomainPendingRecords.filter((r) => r.criticality === 'Medium').length,
+    all: scopedDonutRecords.length,
+    Critical: scopedDonutRecords.filter((r) => r.criticality === 'Critical').length,
+    High: scopedDonutRecords.filter((r) => r.criticality === 'High').length,
+    Medium: scopedDonutRecords.filter((r) => r.criticality === 'Medium').length,
   };
 
-  $: filteredPendingRecords = allDomainPendingRecords
+  $: filteredPendingRecords = scopedDonutRecords
     .filter((r) => {
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
@@ -1072,40 +1089,52 @@
 
           <button
             type="button"
-            on:click={() => { subTab = 'details'; criticalityFilters = ['Critical']; pendingPage = 1; }}
-            title="Click to inspect all {criticalDomainPendingRecords.length} critical pending records"
+            on:click={() => { subTab = 'details'; criticalityFilters = $readinessScope === 'critical_only' ? ['Critical'] : []; pendingPage = 1; }}
+            title="Click to inspect all {scopedDonutRecords.length} {$readinessScope === 'critical_only' ? 'critical' : ''} pending records"
             class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
           >
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[11px] font-medium text-slate-500 truncate">Critical {currentDomain.kpi2Label}</span>
-              <span class="px-1.5 py-0.25 rounded text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">Critical Only</span>
+              <span class="text-[11px] font-medium text-slate-500 truncate">
+                {$readinessScope === 'critical_only' ? `Critical ${currentDomain.kpi2Label}` : currentDomain.kpi2Label}
+              </span>
+              <span class="px-1.5 py-0.25 rounded text-[9px] font-bold shrink-0 {$readinessScope === 'critical_only' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-200/80 text-slate-700'}">
+                {$readinessScope === 'critical_only' ? 'Critical Only' : 'All Pending'}
+              </span>
             </div>
             <div class="mt-0.5 flex items-baseline gap-2">
-              <span class="text-xl font-bold text-slate-900">{criticalDomainPendingRecords.length}</span>
-              <span class="text-[10px] font-semibold text-slate-400">of {allDomainPendingRecords.length} total</span>
+              <span class="text-xl font-bold text-slate-900">{scopedDonutRecords.length}</span>
+              {#if $readinessScope === 'critical_only'}
+                <span class="text-[10px] font-semibold text-slate-400">of {allDomainPendingRecords.length} total</span>
+              {:else}
+                <span class="text-[10px] font-semibold text-rose-600">{criticalDomainPendingRecords.length} critical</span>
+              {/if}
             </div>
             <div class="mt-2 text-[11px] text-slate-500">
-              Across {criticalSubjectCount} subjects · {Math.max(0, allDomainPendingRecords.length - criticalDomainPendingRecords.length)} non-critical
+              Across {scopedSubjectCount} subjects · {Math.max(0, allDomainPendingRecords.length - criticalDomainPendingRecords.length)} non-critical
             </div>
           </button>
 
           <button
             type="button"
-            on:click={() => { subTab = 'site'; onlyCriticalSites = true; }}
-            title="Click to filter breakdown to {currentDomain.id === 'external_data' ? 'sources' : 'sites'} with critical pending items"
+            on:click={() => { subTab = 'site'; onlyCriticalSites = $readinessScope === 'critical_only'; }}
+            title="Click to inspect affected {currentDomain.id === 'external_data' ? 'sources' : 'sites'}"
             class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
           >
             <div class="text-[11px] font-medium text-slate-500">
-              {currentDomain.id === 'external_data' ? 'Sources with Critical Pending' : 'Sites with Critical Pending'}
+              {#if $readinessScope === 'critical_only'}
+                {currentDomain.id === 'external_data' ? 'Sources with Critical Pending' : 'Sites with Critical Pending'}
+              {:else}
+                {currentDomain.id === 'external_data' ? 'Sources with Pending Items' : 'Sites with Pending Items'}
+              {/if}
             </div>
             <div class="mt-0.5 text-xl font-bold text-slate-900">
-              {sitesWithCritical.length} / {consistentBreakdownRows.length}
+              {sitesWithScopedPending.length} / {consistentBreakdownRows.length}
             </div>
             <div class="mt-2 text-[11px] text-slate-500 truncate">
-              {#if sitesWithCritical.length > 0}
-                {sitesWithCritical.slice(0, 3).map((r) => currentDomain.id === 'external_data' ? r.country : `Site ${r.siteId} (${r.criticalItems})`).join(', ')}
+              {#if sitesWithScopedPending.length > 0}
+                {sitesWithScopedPending.slice(0, 3).map((r) => currentDomain.id === 'external_data' ? r.country : `Site ${r.siteId} (${$readinessScope === 'critical_only' ? r.criticalItems : r.incomplete})`).join(', ')}
               {:else}
-                No critical items open
+                No pending items open
               {/if}
             </div>
           </button>
@@ -1462,9 +1491,9 @@
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {selectedDonutSegments.length === 0 ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
             >
               <span>All</span>
-              <span class="px-1 rounded-full text-[10px] font-bold {selectedDonutSegments.length === 0 ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">{currentDomain.donutCenterValue}</span>
+              <span class="px-1 rounded-full text-[10px] font-bold {selectedDonutSegments.length === 0 ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">{scopedDonutRecords.length}</span>
             </button>
-            {#each currentDomain.donutSegments as seg, idx}
+            {#each activeDonutSegments as seg, idx}
               {@const isSel = selectedDonutSegments.includes(seg.label)}
               <button
                 type="button"
@@ -1494,14 +1523,16 @@
                   on:click={() => { criticalityFilters = []; pendingPage = 1; }}
                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {criticalityFilters.length === 0 ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
                 >
-                  <span>All</span>
+                  <span>{$readinessScope === 'critical_only' ? 'All Critical' : 'All'}</span>
                   <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold {criticalityFilters.length === 0 ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">{pendingCritCounts.all}</span>
                 </button>
-                {#each [
-                  { key: 'Critical', label: 'Critical', count: pendingCritCounts.Critical, dot: 'bg-rose-500' },
-                  { key: 'High', label: 'High', count: pendingCritCounts.High, dot: 'bg-amber-500' },
-                  { key: 'Medium', label: 'Medium', count: pendingCritCounts.Medium, dot: 'bg-slate-400' },
-                ] as pill}
+                {#each ($readinessScope === 'critical_only'
+                  ? [{ key: 'Critical', label: 'Critical', count: pendingCritCounts.Critical, dot: 'bg-rose-500' }]
+                  : [
+                      { key: 'Critical', label: 'Critical', count: pendingCritCounts.Critical, dot: 'bg-rose-500' },
+                      { key: 'High', label: 'High', count: pendingCritCounts.High, dot: 'bg-amber-500' },
+                      { key: 'Medium', label: 'Medium', count: pendingCritCounts.Medium, dot: 'bg-slate-400' },
+                    ]) as pill}
                   {@const active = criticalityFilters.includes(pill.key)}
                   <button
                     type="button"
@@ -1865,17 +1896,23 @@
         <div class="{subTab === 'details' ? '' : 'pt-3 border-t border-slate-100'}">
           <div class="flex items-center justify-between mb-2">
             <h4 class="text-xs font-bold text-slate-900">
-              {subTab === 'details'
-                ? `Pending Records · ${filteredPendingRecords.length} items (${pendingCritCounts.Critical} critical)`
-                : `Top Critical Pending Records (${criticalDomainPendingRecords.length})`}
+              {#if subTab === 'details'}
+                {$readinessScope === 'critical_only'
+                  ? `Critical Pending Records · ${filteredPendingRecords.length} items`
+                  : `All Pending Records · ${filteredPendingRecords.length} items (${pendingCritCounts.Critical} critical)`}
+              {:else}
+                {$readinessScope === 'critical_only'
+                  ? `Top Critical Pending Records (${scopedDonutRecords.length})`
+                  : `Top Pending Records (${scopedDonutRecords.length})`}
+              {/if}
             </h4>
             {#if subTab !== 'details'}
               <button
                 type="button"
-                on:click={() => { subTab = 'details'; criticalityFilters = ['Critical']; pendingPage = 1; }}
+                on:click={() => { subTab = 'details'; criticalityFilters = []; pendingPage = 1; }}
                 class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
-                View All {criticalDomainPendingRecords.length} Critical ({allDomainPendingRecords.length} Total) →
+                View All {scopedDonutRecords.length} {$readinessScope === 'critical_only' ? 'Critical Pending' : 'Pending Records'} →
               </button>
             {:else}
               <button type="button" on:click={() => onSelectTab('subjects')} class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
@@ -1920,7 +1957,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 bg-white">
-                {#each (subTab === 'details' ? pagedPendingRecords : criticalDomainPendingRecords.slice(0, 10)) as item}
+                {#each (subTab === 'details' ? pagedPendingRecords : scopedDonutRecords.slice(0, 10)) as item}
                   <tr class="hover:bg-blue-50/50 transition-colors cursor-pointer" on:click={() => onSelectSubject(item.subjectId)}>
                     <td class="px-3 py-2 font-mono font-bold text-blue-700 whitespace-nowrap">{item.subjectId}</td>
                     <td class="px-3 py-2 text-slate-600 whitespace-nowrap">{item.siteId}</td>
