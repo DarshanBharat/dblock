@@ -283,6 +283,8 @@
     : scopedDonutRecords;
   $: segmentSubjectCount = new Set(segmentPendingRecords.map((r) => r.subjectId)).size;
   $: segmentCriticalCount = segmentPendingRecords.filter((r) => r.criticality === 'Critical').length;
+  $: domainTotalExpected = consistentBreakdownRows.reduce((sum, r) => sum + r.expected, 0);
+  $: domainTotalCompleted = Math.max(0, domainTotalExpected - segmentPendingRecords.length);
   $: segmentSiteIds = new Set(segmentPendingRecords.map((r) => r.siteId));
   $: segmentSubjectIds = new Set(segmentPendingRecords.map((r) => r.subjectId));
 
@@ -1150,18 +1152,12 @@
                 {$readinessScope === 'critical_only' ? 'Critical Only' : 'All Pending'}
               </span>
             </div>
-            <div class="mt-0.5 flex items-baseline gap-2">
-              <span class="text-xl font-bold text-slate-900">{segmentPendingRecords.length}</span>
-              {#if selectedDonutSegments.length > 0}
-                <span class="text-[10px] font-semibold text-blue-600">of {scopedDonutRecords.length} filtered</span>
-              {:else if $readinessScope === 'critical_only'}
-                <span class="text-[10px] font-semibold text-slate-400">of {allDomainPendingRecords.length} total</span>
-              {:else}
-                <span class="text-[10px] font-semibold text-rose-600">{segmentCriticalCount} critical</span>
-              {/if}
+            <div class="mt-0.5 flex flex-wrap items-baseline gap-1.5">
+              <span class="text-xl font-bold text-slate-900">{segmentPendingRecords.length.toLocaleString()}</span>
+              <span class="text-xs font-semibold text-slate-400">/ {domainTotalExpected.toLocaleString()} total</span>
             </div>
             <div class="mt-2 text-[11px] text-slate-500">
-              Across {segmentSubjectCount} subjects · {Math.max(0, segmentPendingRecords.length - segmentCriticalCount)} non-critical
+              <strong class="text-slate-700">{domainTotalCompleted.toLocaleString()}</strong> completed · {segmentSubjectCount} subjects
             </div>
           </button>
 
