@@ -64,6 +64,7 @@
   let pendingPageSize = 15;
   let hoveredTrendIdx: number | null = null;
   let hoveredDonutIdx: number | null = null;
+  let showDomainCompletionDate = false;
 
   function toggleSiteSort(col: SiteSortCol) {
     if (siteSortCol === col) {
@@ -118,6 +119,7 @@
     pendingPage = 1;
     hoveredTrendIdx = null;
     hoveredDonutIdx = null;
+    showDomainCompletionDate = false;
   }
 
   const DOMAIN_CATEGORY_MAP: Record<string, string[]> = {
@@ -1177,18 +1179,36 @@
             </div>
           </button>
 
-          <div class="rounded-lg border border-slate-200/80 p-2.5 bg-slate-50/50">
-            <div class="text-[11px] font-medium text-slate-500">Predicted Completion Date</div>
-            <div class="mt-0.5 flex items-center gap-2">
-              <span class="text-lg font-bold text-slate-900">{currentDomain.predictedCompletion}</span>
+          <button
+            type="button"
+            on:click={() => (showDomainCompletionDate = !showDomainCompletionDate)}
+            title={showDomainCompletionDate ? 'Click to hide predicted completion date' : 'Click to reveal predicted completion date'}
+            class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-medium text-slate-500">Predicted Delay</span>
               <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border {statusPill(currentDomain.status)}">
                 {currentDomain.status}
               </span>
             </div>
-            <div class="mt-2 text-[11px] font-semibold {currentDomain.dblImpactDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-              Contribution to DBL delay: {currentDomain.dblImpactDays > 0 ? `+${currentDomain.dblImpactDays} day${currentDomain.dblImpactDays > 1 ? 's' : ''}` : '0 days'}
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <span class="text-xl font-bold {currentDomain.dblImpactDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+                {currentDomain.dblImpactDays > 0 ? `+${currentDomain.dblImpactDays} day${currentDomain.dblImpactDays > 1 ? 's' : ''}` : '0 days'}
+              </span>
+              <span class="text-[10px] text-slate-400">DBL impact</span>
             </div>
-          </div>
+            <div class="mt-2 text-[11px] font-medium">
+              {#if showDomainCompletionDate}
+                <span class="inline-flex items-center gap-1 text-blue-700 font-semibold">
+                  <ChevronDown size={11} /> Completion: {currentDomain.predictedCompletion}
+                </span>
+              {:else}
+                <span class="inline-flex items-center gap-1 text-slate-500 hover:text-blue-600">
+                  <ChevronRight size={11} /> Click to show predicted date
+                </span>
+              {/if}
+            </div>
+          </button>
         </div>
       </div>
 
