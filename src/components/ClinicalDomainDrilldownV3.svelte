@@ -179,10 +179,10 @@
     },
     pi_signatures: {
       prefix: 'SIG',
-      visits: ['Week 24', 'Week 36', 'End of Study', 'Casebook'],
-      forms: ['Investigator Signature (Casebook)', 'Key Efficacy Forms', 'Safety Forms', 'End of Study Forms', 'Adverse Events'],
-      issues: ['Investigator signature pending', 'Investigator signature overdue (Completed)', 'Re-signature required post-query closure'],
-      owners: ['Site / CRA', 'Site', 'PI'],
+      visits: ['Screening', 'Week 12', 'Week 24', 'Week 36', 'End of Study'],
+      forms: ['Tumor Assessment (RECIST)', 'Adverse Events (AE)', 'End of Study Disposition', 'Study Drug Dosing (EX)', 'Eligibility & Consent (IE)', 'Safety Follow-up'],
+      issues: ['PI form signature pending', 'PI form signature overdue (Form Complete)', 'Form re-signature required after query closure'],
+      owners: ['PI', 'Site / CRA', 'Site'],
     },
     deviations: {
       prefix: 'PD',

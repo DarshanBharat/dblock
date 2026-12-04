@@ -54,7 +54,7 @@ export const DOMAIN_CRITICAL_BREAKDOWN: Record<string, DomainCriticalBreakdown> 
   external_data: { criticalReadiness: 78, criticalPending: 48, nonCriticalPending: 722 },
   safety: { criticalReadiness: 86, criticalPending: 6, nonCriticalPending: 38 },
   coding: { criticalReadiness: 96, criticalPending: 50, nonCriticalPending: 160 },
-  pi_signatures: { criticalReadiness: 84, criticalPending: 18, nonCriticalPending: 37 },
+  pi_signatures: { criticalReadiness: 84, criticalPending: 42, nonCriticalPending: 144 },
   deviations: { criticalReadiness: 95, criticalPending: 6, nonCriticalPending: 24 },
   sdv: { criticalReadiness: 94, criticalPending: 22, nonCriticalPending: 498 },
 };
