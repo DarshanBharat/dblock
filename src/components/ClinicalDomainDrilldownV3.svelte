@@ -265,12 +265,17 @@
     .filter((r) => ($readinessScope === 'critical_only' ? r.criticalItems > 0 : r.incomplete > 0))
     .sort((a, b) => ($readinessScope === 'critical_only' ? b.criticalItems - a.criticalItems : b.incomplete - a.incomplete));
 
-  $: breakdownCountries = Array.from(new Set(consistentBreakdownRows.map((r) => r.country))).sort();
+  $: scopedBreakdownRows =
+    $readinessScope === 'critical_only'
+      ? consistentBreakdownRows.filter((r) => r.criticalItems > 0)
+      : consistentBreakdownRows;
+
+  $: breakdownCountries = Array.from(new Set(scopedBreakdownRows.map((r) => r.country))).sort();
   $: siteStatusCounts = {
-    all: consistentBreakdownRows.length,
-    'High risk': consistentBreakdownRows.filter((r) => r.status === 'High risk').length,
-    'At risk': consistentBreakdownRows.filter((r) => r.status === 'At risk').length,
-    'On track': consistentBreakdownRows.filter((r) => r.status === 'On track').length,
+    all: scopedBreakdownRows.length,
+    'High risk': scopedBreakdownRows.filter((r) => r.status === 'High risk').length,
+    'At risk': scopedBreakdownRows.filter((r) => r.status === 'At risk').length,
+    'On track': scopedBreakdownRows.filter((r) => r.status === 'On track').length,
   };
 
   $: segmentPendingRecords = selectedDonutSegments.length > 0
@@ -281,7 +286,7 @@
   $: segmentSiteIds = new Set(segmentPendingRecords.map((r) => r.siteId));
   $: segmentSubjectIds = new Set(segmentPendingRecords.map((r) => r.subjectId));
 
-  $: filteredBreakdown = consistentBreakdownRows
+  $: filteredBreakdown = scopedBreakdownRows
     .filter((r) => {
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
@@ -357,16 +362,22 @@
     };
   });
 
-  $: subjectCountries = Array.from(new Set(V3_SUBJECT_ROWS.map((s) => s.country))).sort();
-  $: subjectOwners = Array.from(new Set(V3_SUBJECT_ROWS.map((s) => s.owner).filter((o) => o && o !== '—'))).sort();
+  $: criticalSubjectIds = new Set(criticalDomainPendingRecords.map((r) => r.subjectId));
+  $: scopedDomainSubjects =
+    $readinessScope === 'critical_only'
+      ? allDomainSubjects.filter(({ subj }) => criticalSubjectIds.has(subj.id))
+      : allDomainSubjects;
+
+  $: subjectCountries = Array.from(new Set(scopedDomainSubjects.map(({ subj }) => subj.country))).sort();
+  $: subjectOwners = Array.from(new Set(scopedDomainSubjects.map(({ subj }) => subj.owner).filter((o) => o && o !== '—'))).sort();
   $: subjectStatusCounts = {
-    all: allDomainSubjects.length,
-    'High risk': allDomainSubjects.filter((s) => s.domainStatus === 'High risk').length,
-    'At risk': allDomainSubjects.filter((s) => s.domainStatus === 'At risk').length,
-    'On track': allDomainSubjects.filter((s) => s.domainStatus === 'On track').length,
+    all: scopedDomainSubjects.length,
+    'High risk': scopedDomainSubjects.filter((s) => s.domainStatus === 'High risk').length,
+    'At risk': scopedDomainSubjects.filter((s) => s.domainStatus === 'At risk').length,
+    'On track': scopedDomainSubjects.filter((s) => s.domainStatus === 'On track').length,
   };
 
-  $: filteredSubjects = allDomainSubjects
+  $: filteredSubjects = scopedDomainSubjects
     .filter(({ subj, domEntry, domainStatus }) => {
       const q = searchQuery.trim().toLowerCase();
       const matchesSearch =
