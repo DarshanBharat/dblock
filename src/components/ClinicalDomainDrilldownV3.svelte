@@ -320,6 +320,31 @@
       : 0;
   $: piSignedSubjectCount = Math.max(0, V3_STUDY_META.enrolledSubjects - segmentSubjectCount);
 
+  const EXTERNAL_DATA_TRANSFERS: Record<string, { received: number; expected: number }> = {
+    'Central Lab': { received: 14, expected: 18 },
+    'Imaging': { received: 10, expected: 12 },
+    'eCOA / ePRO': { received: 11, expected: 14 },
+    'IRT / Drug Supply': { received: 9, expected: 10 },
+    'Other Vendors': { received: 4, expected: 6 },
+  };
+
+  $: externalTransferStats = (() => {
+    const keys =
+      selectedDonutSegments.length > 0
+        ? selectedDonutSegments.filter((k) => k in EXTERNAL_DATA_TRANSFERS)
+        : Object.keys(EXTERNAL_DATA_TRANSFERS);
+    const activeKeys = keys.length > 0 ? keys : Object.keys(EXTERNAL_DATA_TRANSFERS);
+    let received = 0;
+    let expected = 0;
+    for (const k of activeKeys) {
+      received += EXTERNAL_DATA_TRANSFERS[k].received;
+      expected += EXTERNAL_DATA_TRANSFERS[k].expected;
+    }
+    const pending = Math.max(0, expected - received);
+    const pct = expected > 0 ? Math.round((received / expected) * 100) : 100;
+    return { received, expected, pending, pct, sourceCount: activeKeys.length };
+  })();
+
   $: if (currentDomain.id === 'sdv' && subTab === 'site') {
     subTab = 'subject';
   }
@@ -1206,6 +1231,33 @@
               </div>
               <div class="mt-2 text-[11px] text-slate-500">
                 <strong class="text-slate-700">{piSignedSubjectCount.toLocaleString()}</strong> signed · {segmentPendingRecords.length} pending forms
+              </div>
+            </button>
+          {:else if currentDomain.id === 'external_data'}
+            <button
+              type="button"
+              on:click={() => { subTab = 'site'; }}
+              title="Click to inspect all {externalTransferStats.sourceCount} external data vendor sources"
+              class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-medium text-slate-500 truncate">
+                  {selectedDonutSegments.length === 1
+                    ? `${selectedDonutSegments[0]} · Transfers`
+                    : 'Transfers Received'}
+                </span>
+                <span class="px-1.5 py-0.25 rounded text-[9px] font-bold shrink-0 bg-blue-50 text-blue-700 border border-blue-200">
+                  {externalTransferStats.pct}%
+                </span>
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                <span class="text-xl font-bold text-slate-900">{externalTransferStats.received.toLocaleString()}</span>
+                <span class="text-xs font-semibold text-slate-400">
+                  / {externalTransferStats.expected.toLocaleString()} expected transfers
+                </span>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-500">
+                <strong class="text-rose-600">{externalTransferStats.pending}</strong> transfers pending · {externalTransferStats.sourceCount} {externalTransferStats.sourceCount === 1 ? 'source' : 'sources'}
               </div>
             </button>
           {:else}
