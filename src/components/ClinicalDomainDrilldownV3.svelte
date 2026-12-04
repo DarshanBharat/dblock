@@ -234,16 +234,16 @@
         };
       });
     }
-    const scopedBySite = new Map<string, number>();
+    const activeBySite = new Map<string, number>();
     const critBySite = new Map<string, number>();
-    for (const rec of scopedDonutRecords) {
-      scopedBySite.set(rec.siteId, (scopedBySite.get(rec.siteId) || 0) + 1);
-    }
-    for (const rec of criticalDomainPendingRecords) {
-      critBySite.set(rec.siteId, (critBySite.get(rec.siteId) || 0) + 1);
+    for (const rec of segmentPendingRecords) {
+      activeBySite.set(rec.siteId, (activeBySite.get(rec.siteId) || 0) + 1);
+      if (rec.criticality === 'Critical') {
+        critBySite.set(rec.siteId, (critBySite.get(rec.siteId) || 0) + 1);
+      }
     }
     return currentDomain.breakdownRows.map((row) => {
-      const incomplete = scopedBySite.get(row.siteId) || 0;
+      const incomplete = activeBySite.get(row.siteId) || 0;
       const criticalItems = critBySite.get(row.siteId) || 0;
       const expected = Math.max(row.expected, incomplete);
       const complete = Math.max(0, expected - incomplete);
@@ -274,6 +274,8 @@
   $: segmentPendingRecords = selectedDonutSegments.length > 0
     ? scopedDonutRecords.filter((r) => selectedDonutSegments.includes(r.segmentLabel))
     : scopedDonutRecords;
+  $: segmentSubjectCount = new Set(segmentPendingRecords.map((r) => r.subjectId)).size;
+  $: segmentCriticalCount = segmentPendingRecords.filter((r) => r.criticality === 'Critical').length;
   $: segmentSiteIds = new Set(segmentPendingRecords.map((r) => r.siteId));
   $: segmentSubjectIds = new Set(segmentPendingRecords.map((r) => r.subjectId));
 
@@ -1051,6 +1053,36 @@
           </span>
         </div>
 
+        {#if currentDomain.id === 'queries'}
+          <div class="mb-2.5 pb-2 border-b border-slate-100 flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+              <Filter size={11} /> Query Category
+            </span>
+            <button
+              type="button"
+              on:click={() => { selectedDonutSegments = []; subjectPage = 1; pendingPage = 1; }}
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {selectedDonutSegments.length === 0 ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
+            >
+              <span>All Queries</span>
+              <span class="px-1 rounded-full text-[10px] font-bold {selectedDonutSegments.length === 0 ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">{scopedDonutRecords.length}</span>
+            </button>
+            {#each activeDonutSegments as seg, idx}
+              {@const isSel = selectedDonutSegments.includes(seg.label)}
+              <button
+                type="button"
+                on:click={() => handleDonutClick(seg.label)}
+                on:mouseenter={() => (hoveredDonutIdx = idx)}
+                on:mouseleave={() => (hoveredDonutIdx = null)}
+                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {isSel ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : seg.label === 'Vendor Queries' ? 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
+              >
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:{seg.color}"></span>
+                <span>{seg.label}</span>
+                <span class="px-1 rounded-full text-[10px] font-bold {isSel ? 'bg-white/20 text-white' : seg.label === 'Vendor Queries' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-500'}">{seg.count}</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
+
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
           {#if currentDomain}
             {@const domDual = getDomainReadinessDual(currentDomain)}
@@ -1090,27 +1122,33 @@
           <button
             type="button"
             on:click={() => { subTab = 'details'; criticalityFilters = $readinessScope === 'critical_only' ? ['Critical'] : []; pendingPage = 1; }}
-            title="Click to inspect all {scopedDonutRecords.length} {$readinessScope === 'critical_only' ? 'critical' : ''} pending records"
+            title="Click to inspect all {segmentPendingRecords.length} {$readinessScope === 'critical_only' ? 'critical' : ''} pending records"
             class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
           >
             <div class="flex items-center justify-between gap-1">
               <span class="text-[11px] font-medium text-slate-500 truncate">
-                {$readinessScope === 'critical_only' ? `Critical ${currentDomain.kpi2Label}` : currentDomain.kpi2Label}
+                {selectedDonutSegments.length === 1
+                  ? selectedDonutSegments[0]
+                  : $readinessScope === 'critical_only'
+                  ? `Critical ${currentDomain.kpi2Label}`
+                  : currentDomain.kpi2Label}
               </span>
               <span class="px-1.5 py-0.25 rounded text-[9px] font-bold shrink-0 {$readinessScope === 'critical_only' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-200/80 text-slate-700'}">
                 {$readinessScope === 'critical_only' ? 'Critical Only' : 'All Pending'}
               </span>
             </div>
             <div class="mt-0.5 flex items-baseline gap-2">
-              <span class="text-xl font-bold text-slate-900">{scopedDonutRecords.length}</span>
-              {#if $readinessScope === 'critical_only'}
+              <span class="text-xl font-bold text-slate-900">{segmentPendingRecords.length}</span>
+              {#if selectedDonutSegments.length > 0}
+                <span class="text-[10px] font-semibold text-blue-600">of {scopedDonutRecords.length} filtered</span>
+              {:else if $readinessScope === 'critical_only'}
                 <span class="text-[10px] font-semibold text-slate-400">of {allDomainPendingRecords.length} total</span>
               {:else}
-                <span class="text-[10px] font-semibold text-rose-600">{criticalDomainPendingRecords.length} critical</span>
+                <span class="text-[10px] font-semibold text-rose-600">{segmentCriticalCount} critical</span>
               {/if}
             </div>
             <div class="mt-2 text-[11px] text-slate-500">
-              Across {scopedSubjectCount} subjects · {Math.max(0, allDomainPendingRecords.length - criticalDomainPendingRecords.length)} non-critical
+              Across {segmentSubjectCount} subjects · {Math.max(0, segmentPendingRecords.length - segmentCriticalCount)} non-critical
             </div>
           </button>
 
@@ -1901,9 +1939,11 @@
                   ? `Critical Pending Records · ${filteredPendingRecords.length} items`
                   : `All Pending Records · ${filteredPendingRecords.length} items (${pendingCritCounts.Critical} critical)`}
               {:else}
-                {$readinessScope === 'critical_only'
-                  ? `Top Critical Pending Records (${scopedDonutRecords.length})`
-                  : `Top Pending Records (${scopedDonutRecords.length})`}
+                {selectedDonutSegments.length === 1
+                  ? `Top ${selectedDonutSegments[0]} (${segmentPendingRecords.length})`
+                  : $readinessScope === 'critical_only'
+                  ? `Top Critical Pending Records (${segmentPendingRecords.length})`
+                  : `Top Pending Records (${segmentPendingRecords.length})`}
               {/if}
             </h4>
             {#if subTab !== 'details'}
@@ -1912,7 +1952,7 @@
                 on:click={() => { subTab = 'details'; criticalityFilters = []; pendingPage = 1; }}
                 class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
               >
-                View All {scopedDonutRecords.length} {$readinessScope === 'critical_only' ? 'Critical Pending' : 'Pending Records'} →
+                View All {segmentPendingRecords.length} {$readinessScope === 'critical_only' ? 'Critical Pending' : 'Pending Records'} →
               </button>
             {:else}
               <button type="button" on:click={() => onSelectTab('subjects')} class="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer">
@@ -1957,7 +1997,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 bg-white">
-                {#each (subTab === 'details' ? pagedPendingRecords : scopedDonutRecords.slice(0, 10)) as item}
+                {#each (subTab === 'details' ? pagedPendingRecords : segmentPendingRecords.slice(0, 10)) as item}
                   <tr class="hover:bg-blue-50/50 transition-colors cursor-pointer" on:click={() => onSelectSubject(item.subjectId)}>
                     <td class="px-3 py-2 font-mono font-bold text-blue-700 whitespace-nowrap">{item.subjectId}</td>
                     <td class="px-3 py-2 text-slate-600 whitespace-nowrap">{item.siteId}</td>
