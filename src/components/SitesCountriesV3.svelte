@@ -27,6 +27,7 @@
     type V3SiteSpec,
   } from '../data/v3Data';
   import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import { readinessScope, setReadinessScope, getSiteCriticalReadiness } from '../lib/readinessScope';
   import WorldMapWidgetV3 from './WorldMapWidgetV3.svelte';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
 
@@ -218,9 +219,13 @@
 
   // KPI metrics (reflect filteredSites if filtered, or all sites)
   $: kpiSites = filteredSites.length > 0 ? filteredSites : V3_SITES;
-  $: avgReadiness = Math.round(
+  $: avgAllPendingReadiness = Math.round(
     kpiSites.reduce((acc, s) => acc + s.readiness, 0) / Math.max(1, kpiSites.length)
   );
+  $: avgCriticalReadiness = Math.round(
+    kpiSites.reduce((acc, s) => acc + getSiteCriticalReadiness(s), 0) / Math.max(1, kpiSites.length)
+  );
+  $: avgReadiness = $readinessScope === 'critical_only' ? avgCriticalReadiness : avgAllPendingReadiness;
   $: highRiskCount = kpiSites.filter((s) => s.riskLevel === 'High risk').length;
   $: atRiskCount = kpiSites.filter((s) => s.riskLevel === 'At risk').length;
   $: onTrackCount = kpiSites.filter((s) => s.riskLevel === 'On track').length;
@@ -355,8 +360,18 @@
         <div class="font-semibold text-slate-800">{totalSubjects}</div>
       </div>
       <div>
-        <div class="text-[10px] text-slate-400">Avg Readiness</div>
-        <div class="font-semibold text-slate-800">{avgReadiness}%</div>
+        <div class="text-[10px] text-slate-400">Avg Readiness ({$readinessScope === 'critical_only' ? 'Critical' : 'All'})</div>
+        <button
+          type="button"
+          on:click={() => setReadinessScope($readinessScope === 'critical_only' ? 'all_pending' : 'critical_only')}
+          title="Click to switch between Critical Only (Compulsory) and All Pending readiness"
+          class="inline-flex items-center gap-1 font-semibold text-slate-800 hover:text-blue-600 cursor-pointer text-left"
+        >
+          <span class="font-bold {$readinessScope === 'critical_only' ? 'text-blue-700' : 'text-slate-900'}">{avgReadiness}%</span>
+          <span class="text-[9px] text-slate-400 font-medium">
+            ({$readinessScope === 'critical_only' ? `All: ${avgAllPendingReadiness}%` : `Crit: ${avgCriticalReadiness}%`})
+          </span>
+        </button>
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Target DBL</div>
@@ -879,6 +894,8 @@
             </tr>
           {:else}
             {#each pagedSites as site}
+              {@const critR = getSiteCriticalReadiness(site)}
+              {@const activeR = $readinessScope === 'critical_only' ? critR : site.readiness}
               <tr
                 on:click={() => onSelectSite(site.id)}
                 class="hover:bg-blue-50/40 cursor-pointer transition-colors group"
@@ -892,10 +909,13 @@
                 <td class="px-3 py-2 text-right font-mono font-semibold text-slate-800">{site.enrolled}</td>
                 <td class="px-3 py-2">
                   <div class="flex items-center gap-2">
-                    <span class="font-mono font-bold text-slate-900 w-9">{site.readiness}%</span>
+                    <span class="font-mono font-bold {$readinessScope === 'critical_only' ? 'text-blue-700' : 'text-slate-900'} w-9">{activeR}%</span>
                     <div class="w-16 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                      <div class="h-full rounded-full {readinessBarColor(site.readiness)}" style="width:{site.readiness}%"></div>
+                      <div class="h-full rounded-full {readinessBarColor(activeR)}" style="width:{activeR}%"></div>
                     </div>
+                  </div>
+                  <div class="text-[9px] text-slate-400 mt-0.5">
+                    {$readinessScope === 'critical_only' ? `All pending: ${site.readiness}%` : `Critical only: ${critR}%`}
                   </div>
                 </td>
                 <td class="px-3 py-2">

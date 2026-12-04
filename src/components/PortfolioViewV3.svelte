@@ -26,6 +26,11 @@
     openTargetDblModal,
     formatDelayDays,
   } from '../lib/targetDbl';
+  import {
+    readinessScope,
+    setReadinessScope,
+    getPortfolioStudyCriticalReadiness,
+  } from '../lib/readinessScope';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
 
   export let onSelectStudy: (studyId: string) => void;
@@ -112,8 +117,14 @@
 
   $: liveStudies = V3_PORTFOLIO_STUDIES.map((s) => {
     const dbl = resolvePortfolioStudyDbl(s, $targetDblOverrides);
+    const criticalReadiness = getPortfolioStudyCriticalReadiness(s);
+    const allPendingReadiness = s.readiness;
+    const activeReadiness = $readinessScope === 'critical_only' ? criticalReadiness : allPendingReadiness;
     return {
       ...s,
+      readiness: activeReadiness,
+      criticalReadiness,
+      allPendingReadiness,
       targetDbl: dbl.targetDbl,
       delayDays: Math.max(0, dbl.delayDays),
       rawDelayDays: dbl.delayDays,
@@ -193,9 +204,13 @@
   $: totalBlockers = filteredStudies.reduce((sum, s) => sum + s.hardGates, 0);
   $: totalDelayExposure = filteredStudies.reduce((sum, s) => sum + s.delayDays, 0);
   $: totalRecoverable = filteredStudies.reduce((sum, s) => sum + s.recoverableDays, 0);
-  $: meanReadiness = filteredStudies.length
-    ? Math.round(filteredStudies.reduce((sum, s) => sum + s.readiness, 0) / filteredStudies.length)
+  $: meanCriticalReadiness = filteredStudies.length
+    ? Math.round(filteredStudies.reduce((sum, s) => sum + s.criticalReadiness, 0) / filteredStudies.length)
     : 0;
+  $: meanAllPendingReadiness = filteredStudies.length
+    ? Math.round(filteredStudies.reduce((sum, s) => sum + s.allPendingReadiness, 0) / filteredStudies.length)
+    : 0;
+  $: meanReadiness = $readinessScope === 'critical_only' ? meanCriticalReadiness : meanAllPendingReadiness;
 
   // Therapeutic Area summary
   $: taSummary = availableTAs.map((ta) => {
@@ -267,7 +282,25 @@
       </p>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold border border-slate-200/80">
+        <button
+          type="button"
+          on:click={() => setReadinessScope('critical_only')}
+          title="Only critical pending work is compulsory and counted"
+          class="px-2.5 py-1 rounded-md cursor-pointer transition-colors {$readinessScope === 'critical_only' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}"
+        >
+          Critical Only (Compulsory)
+        </button>
+        <button
+          type="button"
+          on:click={() => setReadinessScope('all_pending')}
+          title="Count all pending work including non-critical items"
+          class="px-2.5 py-1 rounded-md cursor-pointer transition-colors {$readinessScope === 'all_pending' ? 'bg-slate-800 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}"
+        >
+          All Pending
+        </button>
+      </div>
       {#if activeFilterCount > 0}
         <button
           type="button"
@@ -302,7 +335,9 @@
         <span class="text-2xl font-extrabold text-slate-900">{filteredStudies.length}</span>
         <span class="text-xs text-slate-400 font-semibold">/ {V3_PORTFOLIO_STUDIES.length}</span>
       </div>
-      <div class="text-[10px] text-slate-500 mt-1">Mean readiness: <strong class="text-slate-800">{meanReadiness}%</strong></div>
+      <div class="text-[10px] text-slate-500 mt-1">
+        Crit: <strong class="text-blue-700">{meanCriticalReadiness}%</strong> · All: <strong class="text-slate-800">{meanAllPendingReadiness}%</strong>
+      </div>
     </button>
 
     <button
@@ -580,14 +615,20 @@
                 </td>
                 <td class="px-3 py-2.5">
                   <div class="flex items-center gap-2">
-                    <span class="font-mono font-bold text-slate-900 w-8">{st.readiness}%</span>
+                    <span class="font-mono font-bold {$readinessScope === 'critical_only' ? 'text-blue-700' : 'text-slate-900'} w-8">{st.readiness}%</span>
                     <div class="w-16 h-1.5 rounded-full bg-slate-100 overflow-hidden">
                       <div class="h-full rounded-full {readinessBarColor(st.readiness, st.expected)}" style="width:{st.readiness}%"></div>
                     </div>
                   </div>
-                  <div class="text-[10px] flex items-center gap-1 mt-0.5 {variance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-                    <span>{variance >= 0 ? `+${variance}%` : `${variance}%`} vs plan</span>
-                    {#if st.trend7d > 0}<TrendingUp size={10} />{:else if st.trend7d < 0}<TrendingDown size={10} />{/if}
+                  <div class="text-[10px] flex items-center gap-1.5 mt-0.5">
+                    <span class="text-slate-500">
+                      {$readinessScope === 'critical_only' ? `All: ${st.allPendingReadiness}%` : `Crit: ${st.criticalReadiness}%`}
+                    </span>
+                    <span class="text-slate-300">·</span>
+                    <span class="inline-flex items-center gap-0.5 {variance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                      {variance >= 0 ? `+${variance}%` : `${variance}%`}
+                      {#if st.trend7d > 0}<TrendingUp size={10} />{:else if st.trend7d < 0}<TrendingDown size={10} />{/if}
+                    </span>
                   </div>
                 </td>
                 <td class="px-3 py-2.5 text-[11px]">
@@ -655,7 +696,9 @@
 
             <div>
               <div class="flex items-center justify-between text-[11px] mb-1">
-                <span class="text-slate-500">Readiness ({st.readiness}% vs {st.expected}%)</span>
+                <span class="text-slate-500">
+                  Crit: <strong class="text-blue-700">{st.criticalReadiness}%</strong> · All: <strong class="text-slate-800">{st.allPendingReadiness}%</strong>
+                </span>
                 <button
                   type="button"
                   on:click|stopPropagation={() => openStudyTargetModal(st)}

@@ -6,9 +6,14 @@
     resetV3Weights,
     applyV3WeightPreset,
     normalizeV3Weights,
-    computeCompositeReadiness,
   } from '../lib/v3Weights';
   import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import {
+    readinessScope,
+    setReadinessScope,
+    computeStudyReadinessDual,
+    getDomainReadinessDual,
+  } from '../lib/readinessScope';
   import SubjectDrawerV3 from './SubjectDrawerV3.svelte';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
 
@@ -184,13 +189,16 @@
     },
   };
 
-  $: readinessMetrics = computeCompositeReadiness(
+  $: readinessMetrics = computeStudyReadinessDual(
     $v3DomainWeights,
     V3_DOMAINS,
+    $readinessScope,
     V3_STUDY_META.overallReadiness
   );
   $: totalWeight = readinessMetrics.totalWeight;
-  $: computedReadiness = readinessMetrics.composite;
+  $: criticalReadiness = readinessMetrics.criticalComposite;
+  $: allPendingReadiness = readinessMetrics.allPendingComposite;
+  $: computedReadiness = readinessMetrics.activeComposite;
   $: isCustomWeights = readinessMetrics.isCustom;
 
   $: drawerSubjectIdx = drawerSubjectId
@@ -726,9 +734,24 @@
     </div>
     <div class="flex flex-col items-end gap-1 text-right text-xs">
       <div class="flex flex-wrap items-center justify-end gap-2">
-        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {totalWeight === 100 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-          Composite Readiness: {computedReadiness}% · {totalWeight}% wt
-        </span>
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[10px] font-bold border border-slate-200/80">
+          <button
+            type="button"
+            on:click={() => setReadinessScope('critical_only')}
+            title="Only critical pending work is compulsory and counted"
+            class="px-2 py-0.5 rounded-md cursor-pointer transition-colors {$readinessScope === 'critical_only' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}"
+          >
+            Critical (Compulsory): {criticalReadiness}%
+          </button>
+          <button
+            type="button"
+            on:click={() => setReadinessScope('all_pending')}
+            title="Count all pending work including non-critical items"
+            class="px-2 py-0.5 rounded-md cursor-pointer transition-colors {$readinessScope === 'all_pending' ? 'bg-slate-800 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}"
+          >
+            All Pending: {allPendingReadiness}%
+          </button>
+        </div>
         <button
           type="button"
           on:click={() => (showWeightConfig = !showWeightConfig)}
@@ -901,22 +924,40 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
-          <div class="rounded-lg border border-slate-200/80 p-2.5 bg-slate-50/50">
-            <div class="text-[11px] font-medium text-slate-500">Domain Readiness</div>
-            <div class="mt-0.5 flex items-baseline gap-2">
-              <span class="text-xl font-bold text-slate-900">{currentDomain.readiness}%</span>
-              <span class="text-[11px] font-semibold {currentDomain.variance <= -10 ? 'text-rose-600' : 'text-amber-600'}">
-                {currentDomain.variance}% vs expected
-              </span>
+          {#if currentDomain}
+            {@const domDual = getDomainReadinessDual(currentDomain)}
+            {@const domActive = $readinessScope === 'critical_only' ? domDual.criticalReadiness : domDual.allPendingReadiness}
+            {@const domVar = $readinessScope === 'critical_only' ? domDual.criticalVariance : domDual.allPendingVariance}
+            <div class="rounded-lg border border-slate-200/80 p-2.5 bg-slate-50/50">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-medium text-slate-500">Domain Readiness</span>
+                <span class="px-1.5 py-0.25 rounded text-[9px] font-bold {$readinessScope === 'critical_only' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-200/80 text-slate-700'}">
+                  {$readinessScope === 'critical_only' ? 'Critical Only' : 'All Pending'}
+                </span>
+              </div>
+              <div class="mt-0.5 flex items-baseline gap-2">
+                <span class="text-xl font-bold text-slate-900">{domActive}%</span>
+                <span class="text-[11px] font-semibold {domVar <= -10 ? 'text-rose-600' : domVar < 0 ? 'text-amber-600' : 'text-emerald-600'}">
+                  {domVar > 0 ? `+${domVar}` : domVar}% vs expected
+                </span>
+              </div>
+              <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                <div
+                  class="h-full rounded-full transition-all {domActive >= 90 ? 'bg-emerald-500' : domActive >= 80 ? 'bg-amber-500' : 'bg-rose-500'}"
+                  style="width: {domActive}%"
+                ></div>
+              </div>
+              <div class="mt-1.5 flex items-center justify-between gap-1 text-[10px]">
+                <span class="{$readinessScope === 'critical_only' ? 'font-bold text-blue-700' : 'text-slate-500'}">
+                  Critical: <strong>{domDual.criticalReadiness}%</strong>
+                </span>
+                <span class="text-slate-300">|</span>
+                <span class="{$readinessScope === 'all_pending' ? 'font-bold text-slate-900' : 'text-slate-500'}">
+                  All pending: <strong>{domDual.allPendingReadiness}%</strong>
+                </span>
+              </div>
             </div>
-            <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
-              <div
-                class="h-full rounded-full {currentDomain.status === 'On track' ? 'bg-emerald-500' : currentDomain.status === 'High risk' ? 'bg-rose-500' : 'bg-amber-500'}"
-                style="width: {currentDomain.readiness}%"
-              ></div>
-            </div>
-            <div class="mt-1 text-[10px] text-slate-400">Expected today: {currentDomain.expected}%</div>
-          </div>
+          {/if}
 
           <div class="rounded-lg border border-slate-200/80 p-2.5 bg-slate-50/50">
             <div class="text-[11px] font-medium text-slate-500">{currentDomain.kpi2Label}</div>

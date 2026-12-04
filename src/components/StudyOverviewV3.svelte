@@ -25,9 +25,14 @@
     resetV3Weights,
     applyV3WeightPreset,
     normalizeV3Weights,
-    computeCompositeReadiness,
   } from '../lib/v3Weights';
   import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import {
+    readinessScope,
+    setReadinessScope,
+    computeStudyReadinessDual,
+    getDomainReadinessDual,
+  } from '../lib/readinessScope';
   import WorldMapWidgetV3 from './WorldMapWidgetV3.svelte';
 
   export let onSelectTab: (tab: string) => void;
@@ -38,13 +43,16 @@
   // Readiness Weightage Configurator State (synced via v3DomainWeights store)
   let showWeightConfig = false;
 
-  $: readinessMetrics = computeCompositeReadiness(
+  $: readinessMetrics = computeStudyReadinessDual(
     $v3DomainWeights,
     V3_DOMAINS,
+    $readinessScope,
     V3_STUDY_META.overallReadiness
   );
   $: totalWeight = readinessMetrics.totalWeight;
-  $: computedReadiness = readinessMetrics.composite;
+  $: criticalReadiness = readinessMetrics.criticalComposite;
+  $: allPendingReadiness = readinessMetrics.allPendingComposite;
+  $: computedReadiness = readinessMetrics.activeComposite;
   $: computedGap = computedReadiness - V3_STUDY_META.expectedReadiness;
   $: isCustomWeights = readinessMetrics.isCustom;
 
@@ -200,9 +208,29 @@
       <div>
         <div class="flex items-center justify-between gap-1">
           <div class="text-[11px] font-medium text-slate-500">Overall Study Readiness</div>
-          {#if isCustomWeights}
-            <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">Weighted</span>
-          {/if}
+          <div class="flex items-center gap-1">
+            {#if isCustomWeights}
+              <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">Wt</span>
+            {/if}
+            <div class="inline-flex rounded-md bg-slate-100 p-0.5 text-[9px] font-bold">
+              <button
+                type="button"
+                on:click={() => setReadinessScope('critical_only')}
+                title="Only critical pending work is compulsory and counted"
+                class="px-1.5 py-0.5 rounded cursor-pointer transition-colors {$readinessScope === 'critical_only' ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800'}"
+              >
+                Critical
+              </button>
+              <button
+                type="button"
+                on:click={() => setReadinessScope('all_pending')}
+                title="Count all pending work including non-critical items"
+                class="px-1.5 py-0.5 rounded cursor-pointer transition-colors {$readinessScope === 'all_pending' ? 'bg-slate-800 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-800'}"
+              >
+                All
+              </button>
+            </div>
+          </div>
         </div>
         <div class="mt-0.5 flex items-baseline gap-2">
           <span class="text-2xl font-bold text-slate-900">{computedReadiness}%</span>
@@ -210,14 +238,22 @@
             <div class="font-semibold {computedGap >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
               {computedGap >= 0 ? `+${computedGap}` : computedGap}% vs exp
             </div>
-            <div class="text-slate-400">Exp: {V3_STUDY_META.expectedReadiness}%</div>
+            <div class="text-slate-400">
+              {$readinessScope === 'critical_only' ? 'Compulsory only' : 'Incl. non-critical'}
+            </div>
           </div>
         </div>
         <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-          <div class="h-full bg-amber-500 rounded-full transition-all" style="width: {computedReadiness}%"></div>
+          <div class="h-full rounded-full transition-all {computedReadiness >= 80 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: {computedReadiness}%"></div>
         </div>
-        <div class="mt-1 text-[10px] text-slate-500">
-          {V3_STUDY_META.lockReadySubjects} / {V3_STUDY_META.enrolledSubjects} subjects lock-ready
+        <div class="mt-1.5 flex items-center justify-between gap-1 text-[10px] bg-slate-50 rounded-md px-1.5 py-1 border border-slate-100">
+          <span class="{$readinessScope === 'critical_only' ? 'font-bold text-blue-700' : 'text-slate-500'}">
+            Critical: <strong>{criticalReadiness}%</strong>
+          </span>
+          <span class="text-slate-300">|</span>
+          <span class="{$readinessScope === 'all_pending' ? 'font-bold text-slate-900' : 'text-slate-500'}">
+            All pending: <strong>{allPendingReadiness}%</strong>
+          </span>
         </div>
       </div>
       <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -358,13 +394,16 @@
     <div id="clinical-domain-readiness" class="lg:col-span-7 bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-xs font-bold text-slate-900">Readiness by Clinical Domain</h2>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {totalWeight === 100 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
-              Composite: {computedReadiness}% · {totalWeight}% wt
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+              Critical (Compulsory): {criticalReadiness}%
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+              All Pending: {allPendingReadiness}%
             </span>
           </div>
-          <p class="text-[10px] text-slate-400">Click any domain to drill down, or tune domain weights</p>
+          <p class="text-[10px] text-slate-400">Critical pending work is compulsory for lock; All Pending includes non-critical backlog</p>
         </div>
         <button
           type="button"
@@ -428,7 +467,8 @@
           <thead>
             <tr class="text-left text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
               <th class="pb-1.5 font-semibold">Domain</th>
-              <th class="pb-1.5 font-semibold text-right">Readiness</th>
+              <th class="pb-1.5 font-semibold text-right text-blue-600">Critical (Compulsory)</th>
+              <th class="pb-1.5 font-semibold text-right">All Pending</th>
               <th class="pb-1.5 font-semibold text-right">Var</th>
               <th class="pb-1.5 font-semibold text-right {showWeightConfig ? 'min-w-[125px]' : ''}">Weight</th>
               <th class="pb-1.5 font-semibold text-right">Status</th>
@@ -437,6 +477,8 @@
           <tbody class="divide-y divide-slate-100">
             {#each V3_DOMAINS as dom}
               {@const w = $v3DomainWeights[dom.id] ?? 0}
+              {@const dual = getDomainReadinessDual(dom)}
+              {@const activeVar = $readinessScope === 'critical_only' ? dual.criticalVariance : dual.allPendingVariance}
               <tr
                 class="hover:bg-blue-50/50 transition-colors cursor-pointer"
                 on:click={() => onSelectDomain(dom.id)}
@@ -444,17 +486,20 @@
                 <td class="py-1.5 font-medium text-slate-800">{dom.name}</td>
                 <td class="py-1.5 text-right">
                   <div class="inline-flex items-center gap-1.5">
-                    <div class="w-14 h-1.5 rounded-full bg-slate-100 overflow-hidden hidden sm:block">
+                    <div class="w-12 h-1.5 rounded-full bg-slate-100 overflow-hidden hidden sm:block">
                       <div
-                        class="h-full rounded-full {dom.status === 'On track' ? 'bg-emerald-500' : dom.status === 'High risk' ? 'bg-rose-500' : 'bg-amber-500'}"
-                        style="width: {dom.readiness}%"
+                        class="h-full rounded-full {dual.criticalReadiness >= 90 ? 'bg-emerald-500' : dual.criticalReadiness >= 80 ? 'bg-amber-500' : 'bg-rose-500'}"
+                        style="width: {dual.criticalReadiness}%"
                       ></div>
                     </div>
-                    <span class="font-bold text-slate-900">{dom.readiness}%</span>
+                    <span class="font-bold {$readinessScope === 'critical_only' ? 'text-blue-700' : 'text-slate-700'}">{dual.criticalReadiness}%</span>
                   </div>
                 </td>
-                <td class="py-1.5 text-right font-semibold {dom.variance <= -10 ? 'text-rose-600' : dom.variance < 0 ? 'text-amber-600' : 'text-emerald-600'}">
-                  {dom.variance}%
+                <td class="py-1.5 text-right">
+                  <span class="font-semibold {$readinessScope === 'all_pending' ? 'text-slate-900 font-bold' : 'text-slate-500'}">{dual.allPendingReadiness}%</span>
+                </td>
+                <td class="py-1.5 text-right font-semibold {activeVar <= -10 ? 'text-rose-600' : activeVar < 0 ? 'text-amber-600' : 'text-emerald-600'}">
+                  {activeVar > 0 ? `+${activeVar}` : activeVar}%
                 </td>
                 <td class="py-1.5 text-right" on:click|stopPropagation>
                   {#if showWeightConfig}

@@ -4,10 +4,10 @@ import type { DomainSpec } from '../data/v3Data';
 export const DEFAULT_V3_WEIGHTS: Record<string, number> = {
   edc: 20,
   queries: 15,
-  external: 20,
+  external_data: 20,
   safety: 15,
   coding: 8,
-  pi_sig: 10,
+  pi_signatures: 10,
   deviations: 6,
   sdv: 6,
 };
@@ -27,10 +27,10 @@ export function applyV3WeightPreset(preset: V3WeightPreset): void {
     v3DomainWeights.set({
       edc: 10,
       queries: 10,
-      external: 30,
+      external_data: 30,
       safety: 25,
       coding: 5,
-      pi_sig: 10,
+      pi_signatures: 10,
       deviations: 5,
       sdv: 5,
     });
@@ -38,10 +38,10 @@ export function applyV3WeightPreset(preset: V3WeightPreset): void {
     v3DomainWeights.set({
       edc: 30,
       queries: 25,
-      external: 10,
+      external_data: 10,
       safety: 10,
       coding: 8,
-      pi_sig: 7,
+      pi_signatures: 7,
       deviations: 5,
       sdv: 5,
     });
