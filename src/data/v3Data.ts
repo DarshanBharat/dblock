@@ -213,7 +213,7 @@ export const V3_OVERVIEW_TREND = [
   { label: 'LSLV\n30 Nov', actual: null, expected: 93, forecast: 90 },
   { label: 'D+5\n5 Dec', actual: null, expected: 96, forecast: 95 },
   { label: 'Target DBL\n15 Dec', actual: null, expected: 100, forecast: 97 },
-  { label: 'Predicted\n21 Dec', actual: null, expected: 100, forecast: 100 },
+  { label: 'Forecasted\n21 Dec', actual: null, expected: 100, forecast: 100 },
 ];
 
 export const V3_OVERVIEW_INSIGHTS = [
@@ -1179,7 +1179,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     insights: [
       '14 endpoint-critical & vendor queries remain open (incl. 4 critical vendor queries). Oldest is 16 days.',
       '14 Vendor Queries open across Central Lab, Imaging, and eCOA vendors.',
-      'If all overdue queries are resolved by 5 Dec 2026, potential to recover 1 day from predicted DBL.',
+      'If all overdue queries are resolved by 5 Dec 2026, potential to recover 1 day from forecasted DBL.',
     ],
     breakdownTitle: 'Site Breakdown',
     breakdownRows: V3_SITES.map((s) => ({
@@ -1306,7 +1306,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     insights: [
       '6 open SAE discrepancies remain, including 2 seriousness mismatches and 1 missing follow-up.',
       'Site 405 (KR) and Site 317 (DE) contribute to 60% of open safety discrepancies.',
-      'If all SAE discrepancies are resolved by 5 Dec 2026, potential to recover 1 day from predicted DBL.',
+      'If all SAE discrepancies are resolved by 5 Dec 2026, potential to recover 1 day from forecasted DBL.',
     ],
     breakdownTitle: 'Site Breakdown',
     breakdownRows: V3_SITES.map((s) => ({
@@ -1432,7 +1432,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     insights: [
       '186 form-level PI signatures are pending across subjects, including 42 critical endpoint & safety eCRF forms.',
       'Site 317 (DE) and Site 104 (US) have the highest unsigned form backlog with oldest form pending 14 days.',
-      'If all critical form-level PI signatures are completed by 5 Dec 2026, potential to recover 2 days from predicted DBL.',
+      'If all critical form-level PI signatures are completed by 5 Dec 2026, potential to recover 2 days from forecasted DBL.',
     ],
     breakdownTitle: 'Site Breakdown',
     breakdownRows: V3_SITES.map((s) => ({
@@ -1558,7 +1558,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     insights: [
       '520 source data items pending verification/review, including 22 critical items (endpoint and safety related).',
       'Site 317 (DE) and Site 405 (KR) have highest pending SDV items.',
-      'If pending critical SDV items are completed by 5 Dec 2026, potential to recover 1 day from predicted DBL.',
+      'If pending critical SDV items are completed by 5 Dec 2026, potential to recover 1 day from forecasted DBL.',
     ],
     breakdownTitle: 'Site Breakdown',
     breakdownRows: V3_SITES.map((s) => ({

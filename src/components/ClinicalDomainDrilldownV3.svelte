@@ -900,7 +900,7 @@
         <button
           type="button"
           on:click={() => openTargetDblModal()}
-          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
           class="inline-flex items-center gap-1 text-slate-600 hover:text-blue-600 cursor-pointer group"
         >
           <span>Target DBL:</span>
@@ -914,10 +914,10 @@
           <button
             type="button"
             on:click={togglePredictedDbl}
-            title="Click to collapse Predicted DBL"
+            title="Click to collapse Forecasted DBL Date"
             class="inline-flex items-center gap-1 cursor-pointer hover:opacity-80"
           >
-            <span>Predicted DBL:</span>
+            <span>Forecasted DBL Date:</span>
             <span class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
               {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
             </span>
@@ -927,10 +927,10 @@
           <button
             type="button"
             on:click={togglePredictedDbl}
-            title="Click to expand Predicted DBL"
+            title="Click to expand Forecasted DBL Date"
             class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer"
           >
-            <span>Show Predicted DBL</span>
+            <span>Show Forecasted DBL</span>
             <ChevronRight size={10} />
           </button>
         {/if}
@@ -1197,11 +1197,11 @@
           <button
             type="button"
             on:click={() => (showDomainCompletionDate = !showDomainCompletionDate)}
-            title={showDomainCompletionDate ? 'Click to hide predicted completion date' : 'Click to reveal predicted completion date'}
+            title={showDomainCompletionDate ? 'Click to hide forecasted completion date' : 'Click to reveal forecasted completion date'}
             class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
           >
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[11px] font-medium text-slate-500">Predicted Delay</span>
+              <span class="text-[11px] font-medium text-slate-500">Forecasted Delay</span>
               <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border {statusPill(currentDomain.status)}">
                 {currentDomain.status}
               </span>
@@ -1219,7 +1219,7 @@
                 </span>
               {:else}
                 <span class="inline-flex items-center gap-1 text-slate-500 hover:text-blue-600">
-                  <ChevronRight size={11} /> Click to show predicted date
+                  <ChevronRight size={11} /> Click to show forecasted date
                 </span>
               {/if}
             </div>

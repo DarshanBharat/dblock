@@ -367,7 +367,7 @@
         <button
           type="button"
           on:click={() => openTargetDblModal()}
-          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
           class="inline-flex flex-wrap items-center gap-1 font-semibold text-slate-800 hover:text-blue-600 cursor-pointer group text-left"
         >
           <span class="underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">{$activeStudyDbl.targetDbl}</span>
@@ -377,12 +377,12 @@
         </button>
       </div>
       <div>
-        <div class="text-[10px] text-slate-400">Predicted DBL</div>
+        <div class="text-[10px] text-slate-400">Forecasted DBL Date</div>
         {#if $showPredictedDbl}
           <button
             type="button"
             on:click={togglePredictedDbl}
-            title="Click to collapse Predicted DBL"
+            title="Click to collapse Forecasted DBL Date"
             class="inline-flex items-center gap-1 font-bold cursor-pointer {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
           >
             <span>{$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})</span>
@@ -392,10 +392,10 @@
           <button
             type="button"
             on:click={togglePredictedDbl}
-            title="Click to expand Predicted DBL"
+            title="Click to expand Forecasted DBL Date"
             class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer transition-colors"
           >
-            <span>Show Predicted</span>
+            <span>Show Forecasted</span>
             <ChevronRight size={10} />
           </button>
         {/if}
@@ -628,7 +628,7 @@
           </li>
           <li class="flex items-start gap-2 rounded-lg bg-slate-50/80 border border-slate-100 px-2.5 py-1.5">
             <span class="w-4 h-4 rounded-full bg-blue-50 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">3</span>
-            <span>At current closure velocity, all subjects are forecast ready by 18 Dec 2026 (3d before predicted DBL).</span>
+            <span>At current closure velocity, all subjects are forecast ready by 18 Dec 2026 (3d before forecasted DBL).</span>
           </li>
         </ol>
       {/if}

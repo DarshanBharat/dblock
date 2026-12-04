@@ -305,7 +305,7 @@
                     <button
                       type="button"
                       onclick={() => openTargetDblModal()}
-                      title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+                      title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
                       class="inline-flex flex-col items-center gap-0.5 hover:text-blue-600 cursor-pointer group"
                     >
                       <span class="underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">{iv.label}</span>

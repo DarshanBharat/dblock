@@ -563,7 +563,7 @@
               <th class="px-3 py-2 text-left">
                 <div class="inline-flex items-center gap-1.5">
                   <button type="button" on:click={() => toggleSort('targetDbl')} class="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
-                    <span>{$showPredictedDbl ? 'Target / Pred DBL' : 'Target DBL'}</span>
+                    <span>{$showPredictedDbl ? 'Target / Forecasted DBL' : 'Target DBL'}</span>
                     {#if sortField === 'targetDbl'}
                       {#if sortDir === 'asc'}<ArrowUp size={11} class="text-blue-600" />{:else}<ArrowDown size={11} class="text-blue-600" />{/if}
                     {:else}<ArrowUpDown size={10} class="text-slate-300" />{/if}
@@ -571,10 +571,10 @@
                   <button
                     type="button"
                     on:click={togglePredictedDbl}
-                    title="{$showPredictedDbl ? 'Hide Predicted DBL column values' : 'Show Predicted DBL dates'}"
+                    title="{$showPredictedDbl ? 'Hide Forecasted DBL Date values' : 'Show Forecasted DBL Dates'}"
                     class="px-1.5 py-0.5 rounded text-[9px] font-semibold normal-case tracking-normal cursor-pointer {$showPredictedDbl ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-200/70 text-slate-600 hover:bg-slate-200'}"
                   >
-                    {$showPredictedDbl ? 'Hide Pred' : '+ Pred'}
+                    {$showPredictedDbl ? 'Hide Fcst' : '+ Fcst'}
                   </button>
                 </div>
               </th>
@@ -647,7 +647,7 @@
                   <button
                     type="button"
                     on:click|stopPropagation={() => openStudyTargetModal(st)}
-                    title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+                    title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
                     class="inline-flex flex-wrap items-center gap-1 font-medium text-slate-700 hover:text-blue-600 cursor-pointer group/dbl text-left"
                   >
                     <span class="underline decoration-dotted decoration-slate-300 group-hover/dbl:decoration-blue-500 underline-offset-2">{st.targetDbl}</span>
@@ -716,7 +716,7 @@
                 <button
                   type="button"
                   on:click|stopPropagation={() => openStudyTargetModal(st)}
-                  title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+                  title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
                   class="inline-flex items-center gap-1 font-bold hover:underline cursor-pointer {st.rawDelayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
                 >
                   <span class="text-[10px] font-semibold text-slate-600">Target {st.targetDbl}</span>

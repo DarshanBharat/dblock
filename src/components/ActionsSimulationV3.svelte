@@ -273,7 +273,7 @@
         <button
           type="button"
           on:click={() => openTargetDblModal()}
-          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
           class="inline-flex flex-wrap items-center gap-1 font-semibold text-slate-800 hover:text-blue-600 cursor-pointer group text-left"
         >
           <span class="underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">{$activeStudyDbl.targetDbl}</span>
@@ -283,12 +283,12 @@
         </button>
       </div>
       <div>
-        <div class="text-[10px] text-slate-400">Predicted DBL (P80)</div>
+        <div class="text-[10px] text-slate-400">Forecasted DBL Date (P80)</div>
         {#if $showPredictedDbl}
           <button
             type="button"
             on:click={togglePredictedDbl}
-            title="Click to collapse Predicted DBL"
+            title="Click to collapse Forecasted DBL Date"
             class="inline-flex items-center gap-1 font-bold cursor-pointer {simOutput.baselineVarianceDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
           >
             <span>{$activeStudyDbl.predictedDbl} ({simOutput.baselineVarianceDays > 0 ? `+${simOutput.baselineVarianceDays}d` : `${simOutput.baselineVarianceDays}d`})</span>
@@ -298,10 +298,10 @@
           <button
             type="button"
             on:click={togglePredictedDbl}
-            title="Click to expand Predicted DBL"
+            title="Click to expand Forecasted DBL Date"
             class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer transition-colors"
           >
-            <span>Show Predicted</span>
+            <span>Show Forecasted</span>
             <ChevronRight size={10} />
           </button>
         {/if}
@@ -675,7 +675,7 @@
       <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-xs space-y-3">
         <div class="pb-2 border-b border-slate-100">
           <h2 class="text-xs font-bold text-slate-900">What-If DBL Simulation</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">Toggle scenarios to simulate P80 predicted DBL recovery.</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Toggle scenarios to simulate P80 forecasted DBL recovery.</p>
         </div>
 
         <div class="space-y-2 text-xs">
@@ -709,7 +709,7 @@
           <div class="text-xs font-bold text-slate-900">Simulation Result</div>
           <div class="flex items-baseline justify-between">
             <div>
-              <div class="text-[10px] text-slate-500">Predicted DBL Date (P80)</div>
+              <div class="text-[10px] text-slate-500">Forecasted DBL Date (P80)</div>
               <div class="text-base font-extrabold text-slate-900">{formatShortDate(simOutput.simulatedDblDate)}</div>
             </div>
             <span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">
@@ -756,7 +756,7 @@
                 <button
                   type="button"
                   on:click={() => openTargetDblModal()}
-                  title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+                  title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
                   class="inline-flex items-center gap-1.5 font-bold text-blue-700 hover:text-blue-900 cursor-pointer group"
                 >
                   <span class="underline decoration-dotted decoration-blue-300 group-hover:decoration-blue-600 underline-offset-2">{$activeStudyDbl.targetDbl}</span>

@@ -129,7 +129,7 @@
             </div>
           </div>
           <div class="rounded-lg border border-blue-200 bg-blue-50/60 px-2.5 py-2">
-            <div class="text-[10px] text-blue-600 font-semibold">Predicted DBL (P80)</div>
+            <div class="text-[10px] text-blue-600 font-semibold">Forecasted DBL Date (P80)</div>
             <div class="font-bold text-blue-900 mt-0.5">{formatIsoToDisplayDate(ctx.predictedDblIso)}</div>
             <div class="text-[10px] text-blue-600/80 mt-0.5">Default selection</div>
           </div>
@@ -151,7 +151,7 @@
               </label>
               {#if isDefaultPredicted}
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold">
-                  <Sparkles size={9} /> Predicted Default
+                  <Sparkles size={9} /> Forecasted Default
                 </span>
               {/if}
             </div>
@@ -185,7 +185,7 @@
 
           <div>
             <label for="target-dbl-delay-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Days of Delay vs Predicted
+              Days of Delay vs Forecasted
             </label>
             <div class="flex items-center rounded-lg border border-slate-300 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 px-2.5 py-1.5">
               <Clock size={13} class="text-slate-400 mr-1.5 shrink-0" />
@@ -211,7 +211,7 @@
             on:click={() => (draftTargetIso = ctx.predictedDblIso)}
             class="px-2 py-1 rounded-lg border font-semibold cursor-pointer transition-colors {isDefaultPredicted ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'}"
           >
-            Predicted DBL ({formatIsoToDisplayDate(ctx.predictedDblIso)})
+            Forecasted DBL ({formatIsoToDisplayDate(ctx.predictedDblIso)})
           </button>
           <button
             type="button"

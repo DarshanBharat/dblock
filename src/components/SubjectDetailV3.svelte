@@ -222,7 +222,7 @@
           <button
             type="button"
             on:click={() => openTargetDblModal()}
-            title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+            title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
             class="inline-flex items-center gap-1 hover:text-blue-600 cursor-pointer group"
           >
             <span>Target DBL:</span>
@@ -374,7 +374,7 @@
         <button
           type="button"
           on:click={() => openTargetDblModal()}
-          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
           class="flex flex-col items-center p-2 rounded-lg bg-slate-50/70 hover:bg-blue-50/60 border border-slate-100 hover:border-blue-200 transition-colors cursor-pointer"
         >
           <span class="w-3 h-3 rounded-full bg-blue-500"></span>
