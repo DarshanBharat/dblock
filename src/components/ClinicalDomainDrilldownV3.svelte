@@ -283,8 +283,13 @@
     : scopedDonutRecords;
   $: segmentSubjectCount = new Set(segmentPendingRecords.map((r) => r.subjectId)).size;
   $: segmentCriticalCount = segmentPendingRecords.filter((r) => r.criticality === 'Critical').length;
-  $: domainTotalExpected = consistentBreakdownRows.reduce((sum, r) => sum + r.expected, 0);
+  $: domainTotalExpected =
+    $readinessScope === 'critical_only' ? currentDomainDual.criticalTotal : currentDomainDual.allTotal;
   $: domainTotalCompleted = Math.max(0, domainTotalExpected - segmentPendingRecords.length);
+  $: domainRemainingPct =
+    domainTotalExpected > 0
+      ? Math.round((segmentPendingRecords.length / domainTotalExpected) * 100)
+      : 0;
   $: segmentSiteIds = new Set(segmentPendingRecords.map((r) => r.siteId));
   $: segmentSubjectIds = new Set(segmentPendingRecords.map((r) => r.subjectId));
 
@@ -1154,10 +1159,13 @@
             </div>
             <div class="mt-0.5 flex flex-wrap items-baseline gap-1.5">
               <span class="text-xl font-bold text-slate-900">{segmentPendingRecords.length.toLocaleString()}</span>
-              <span class="text-xs font-semibold text-slate-400">/ {domainTotalExpected.toLocaleString()} total</span>
+              <span class="text-xs font-semibold text-slate-400">
+                / {domainTotalExpected.toLocaleString()} {$readinessScope === 'critical_only' ? 'critical' : 'total'}
+              </span>
+              <span class="text-[10px] font-bold text-rose-600">({domainRemainingPct}% left)</span>
             </div>
             <div class="mt-2 text-[11px] text-slate-500">
-              <strong class="text-slate-700">{domainTotalCompleted.toLocaleString()}</strong> completed · {segmentSubjectCount} subjects
+              <strong class="text-slate-700">{domainTotalCompleted.toLocaleString()}</strong> {$readinessScope === 'critical_only' ? 'critical completed' : 'completed'} · {segmentSubjectCount} subjects
             </div>
           </button>
 

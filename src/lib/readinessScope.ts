@@ -41,22 +41,25 @@ export function setReadinessScope(scope: ReadinessScope): void {
 export interface DomainCriticalBreakdown {
   criticalReadiness: number;
   criticalPending: number;
+  criticalTotal: number;
   nonCriticalPending: number;
+  allTotal: number;
 }
 
 /**
- * Per-domain critical-only (compulsory) readiness and critical vs non-critical pending counts.
- * Derived directly from each domain's critical pending subset vs total pending backlog.
+ * Per-domain critical-only (compulsory) and all-pending totals where:
+ *   (criticalTotal - criticalPending) / criticalTotal === criticalReadiness%
+ *   (allTotal - (criticalPending + nonCriticalPending)) / allTotal === allPendingReadiness%
  */
 export const DOMAIN_CRITICAL_BREAKDOWN: Record<string, DomainCriticalBreakdown> = {
-  edc: { criticalReadiness: 97, criticalPending: 12, nonCriticalPending: 144 },
-  queries: { criticalReadiness: 93, criticalPending: 14, nonCriticalPending: 54 },
-  external_data: { criticalReadiness: 78, criticalPending: 48, nonCriticalPending: 722 },
-  safety: { criticalReadiness: 86, criticalPending: 6, nonCriticalPending: 38 },
-  coding: { criticalReadiness: 96, criticalPending: 50, nonCriticalPending: 160 },
-  pi_signatures: { criticalReadiness: 84, criticalPending: 42, nonCriticalPending: 144 },
-  deviations: { criticalReadiness: 95, criticalPending: 6, nonCriticalPending: 24 },
-  sdv: { criticalReadiness: 94, criticalPending: 22, nonCriticalPending: 498 },
+  edc: { criticalReadiness: 97, criticalPending: 12, criticalTotal: 400, nonCriticalPending: 144, allTotal: 1950 },
+  queries: { criticalReadiness: 93, criticalPending: 14, criticalTotal: 200, nonCriticalPending: 54, allTotal: 453 },
+  external_data: { criticalReadiness: 78, criticalPending: 48, criticalTotal: 218, nonCriticalPending: 722, allTotal: 2200 },
+  safety: { criticalReadiness: 86, criticalPending: 6, criticalTotal: 43, nonCriticalPending: 38, allTotal: 220 },
+  coding: { criticalReadiness: 96, criticalPending: 50, criticalTotal: 1250, nonCriticalPending: 160, allTotal: 2100 },
+  pi_signatures: { criticalReadiness: 84, criticalPending: 42, criticalTotal: 263, nonCriticalPending: 144, allTotal: 744 },
+  deviations: { criticalReadiness: 95, criticalPending: 6, criticalTotal: 120, nonCriticalPending: 24, allTotal: 250 },
+  sdv: { criticalReadiness: 94, criticalPending: 22, criticalTotal: 367, nonCriticalPending: 498, allTotal: 4000 },
 };
 
 export const STUDY_BASE_CRITICAL_READINESS = 84;
@@ -68,7 +71,9 @@ export interface DomainReadinessDual {
   criticalVariance: number;
   allPendingVariance: number;
   criticalPending: number;
+  criticalTotal: number;
   nonCriticalPending: number;
+  allTotal: number;
   nonCriticalDragPts: number;
 }
 
@@ -78,13 +83,25 @@ export function getDomainReadinessDual(dom: DomainSpec): DomainReadinessDual {
   const criticalReadiness = meta
     ? meta.criticalReadiness
     : Math.min(99, Math.round(allPendingReadiness + (100 - allPendingReadiness) * 0.45));
+  const criticalPending = meta?.criticalPending ?? 0;
+  const criticalTotal =
+    meta?.criticalTotal ??
+    Math.max(criticalPending, Math.round(criticalPending / Math.max(0.01, (100 - criticalReadiness) / 100)));
+  const nonCriticalPending = meta?.nonCriticalPending ?? 0;
+  const allPending = criticalPending + nonCriticalPending;
+  const allTotal =
+    meta?.allTotal ??
+    Math.max(allPending, Math.round(allPending / Math.max(0.01, (100 - allPendingReadiness) / 100)));
+
   return {
     criticalReadiness,
     allPendingReadiness,
     criticalVariance: criticalReadiness - dom.expected,
     allPendingVariance: allPendingReadiness - dom.expected,
-    criticalPending: meta?.criticalPending ?? 0,
-    nonCriticalPending: meta?.nonCriticalPending ?? 0,
+    criticalPending,
+    criticalTotal,
+    nonCriticalPending,
+    allTotal,
     nonCriticalDragPts: Math.max(0, criticalReadiness - allPendingReadiness),
   };
 }
