@@ -136,7 +136,7 @@
   $: statusCounts = {
     all: V3_SITES.length,
     'High risk': V3_SITES.filter((s) => s.riskLevel === 'High risk').length,
-    'At risk': V3_SITES.filter((s) => s.riskLevel === 'At risk').length,
+    'Medium risk': V3_SITES.filter((s) => s.riskLevel === 'Medium risk').length,
     'On track': V3_SITES.filter((s) => s.riskLevel === 'On track').length,
   };
 
@@ -169,7 +169,7 @@
     );
   }).sort((a, b) => {
     const dir = sortDir === 'asc' ? 1 : -1;
-    const statusRank: Record<string, number> = { 'High risk': 3, 'At risk': 2, 'On track': 1 };
+    const statusRank: Record<string, number> = { 'High risk': 3, 'Medium risk': 2, 'On track': 1 };
     let cmp = 0;
     switch (sortCol) {
       case 'id':
@@ -234,7 +234,7 @@
   );
   $: avgReadiness = $readinessScope === 'critical_only' ? avgCriticalReadiness : avgAllPendingReadiness;
   $: highRiskCount = kpiSites.filter((s) => s.riskLevel === 'High risk').length;
-  $: atRiskCount = kpiSites.filter((s) => s.riskLevel === 'At risk').length;
+  $: atRiskCount = kpiSites.filter((s) => s.riskLevel === 'Medium risk').length;
   $: onTrackCount = kpiSites.filter((s) => s.riskLevel === 'On track').length;
   $: totalHardGates = kpiSites.reduce((acc, s) => acc + s.hardGateBlockers, 0);
   $: totalCriticalSubjects = kpiSites.reduce((acc, s) => acc + s.criticalSubjects, 0);
@@ -260,7 +260,7 @@
     },
     {
       key: 'at_risk',
-      label: 'At Risk (55–69%)',
+      label: 'Medium Risk (55–69%)',
       count: V3_SITES.filter((s) => s.readiness >= 55 && s.readiness < 70).length,
       color: 'bg-amber-500',
       dot: '#f59e0b',
@@ -291,7 +291,7 @@
 
   function statusBadgeClass(status: string) {
     if (status === 'High risk') return 'bg-rose-50 text-rose-700 border-rose-200';
-    if (status === 'At risk') return 'bg-amber-50 text-amber-700 border-amber-200';
+    if (status === 'Medium risk') return 'bg-amber-50 text-amber-700 border-amber-200';
     return 'bg-emerald-50 text-emerald-700 border-emerald-200';
   }
 
@@ -425,36 +425,8 @@
     </div>
   </div>
 
-  <!-- 6 Balanced KPI Cards -->
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-    <div class="bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs hover:shadow-sm transition-shadow">
-      <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-        <span>Active Sites</span>
-        <MapPin size={13} class="text-blue-500" />
-      </div>
-      <div class="mt-1 flex items-baseline gap-1.5">
-        <span class="text-xl font-extrabold text-slate-900">{kpiSites.length}</span>
-        <span class="text-[11px] text-slate-500 font-medium">/ {V3_SITES.length}</span>
-      </div>
-      <div class="mt-1 text-[10px] text-slate-500">{totalSubjects} enrolled subjects</div>
-    </div>
-
-    <div class="bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs hover:shadow-sm transition-shadow">
-      <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-        <span>Avg Readiness</span>
-        <Activity size={13} class="text-blue-600" />
-      </div>
-      <div class="mt-1 flex items-baseline gap-1.5">
-        <span class="text-xl font-extrabold text-slate-900">{avgReadiness}%</span>
-        <span class="text-[10px] font-bold {avgReadiness >= 85 ? 'text-emerald-600' : 'text-amber-600'}">
-          {avgReadiness >= 85 ? 'On Target' : `${85 - avgReadiness}% to goal`}
-        </span>
-      </div>
-      <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full {readinessBarColor(avgReadiness)}" style="width:{avgReadiness}%"></div>
-      </div>
-    </div>
-
+  <!-- 4 Balanced KPI Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
     <button
       type="button"
       on:click={() => (statusFilters = toggleArrayItem(statusFilters, 'High risk'))}
@@ -473,11 +445,11 @@
 
     <button
       type="button"
-      on:click={() => (statusFilters = toggleArrayItem(statusFilters, 'At risk'))}
-      class="text-left bg-white rounded-xl border p-3 shadow-xs hover:shadow-sm transition-all cursor-pointer {statusFilters.includes('At risk') ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200/80'}"
+      on:click={() => (statusFilters = toggleArrayItem(statusFilters, 'Medium risk'))}
+      class="text-left bg-white rounded-xl border p-3 shadow-xs hover:shadow-sm transition-all cursor-pointer {statusFilters.includes('Medium risk') ? 'border-amber-400 ring-2 ring-amber-100' : 'border-slate-200/80'}"
     >
       <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-amber-600">
-        <span>At Risk</span>
+        <span>Medium Risk</span>
         <Clock size={13} />
       </div>
       <div class="mt-1 flex items-baseline gap-1.5">
@@ -516,10 +488,10 @@
     </div>
   </div>
 
-  <!-- Top Visual Row: Map/Quadrant/Feeds (6) + Distribution (3) + Top 5 Priority Sites (3) -->
+  <!-- Top Visual Row: Map/Quadrant/Feeds (8) + Top 5 Priority Sites (4) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-    <!-- Left 6 cols: Interactive Map / Risk Quadrant / Vendor Feeds -->
-    <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs flex flex-col">
+    <!-- Left 8 cols: Interactive Map / Risk Quadrant / Vendor Feeds -->
+    <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs flex flex-col">
       <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100">
         <div>
           <h3 class="text-xs font-bold text-slate-900">
@@ -607,7 +579,7 @@
             {#each filteredSites as s}
               {@const cx = 46 + Math.max(0, Math.min(1, (s.readiness - 30) / 70)) * 406}
               {@const cy = 192 - Math.max(0, Math.min(1, s.hardGateBlockers / 8)) * 180}
-              {@const fill = s.riskLevel === 'High risk' ? '#f43f5e' : s.riskLevel === 'At risk' ? '#f59e0b' : '#10b981'}
+              {@const fill = s.riskLevel === 'High risk' ? '#f43f5e' : s.riskLevel === 'Medium risk' ? '#f59e0b' : '#10b981'}
               <circle
                 {cx}
                 {cy}
@@ -654,45 +626,8 @@
       {/if}
     </div>
 
-    <!-- Middle 3 cols: Interactive Readiness Distribution -->
-    <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs flex flex-col justify-between">
-      <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-        <div>
-          <h3 class="text-xs font-bold text-slate-900">Readiness Distribution</h3>
-          <p class="text-[10px] text-slate-500">Click bands to multi-filter</p>
-        </div>
-        {#if readinessBands.length > 0}
-          <button
-            type="button"
-            on:click={() => (readinessBands = [])}
-            class="text-[10px] font-semibold text-blue-600 hover:underline cursor-pointer"
-          >Clear</button>
-        {/if}
-      </div>
-
-      <div class="flex-1 flex flex-col justify-center space-y-2.5">
-        {#each distBuckets as b}
-          {@const pct = Math.round((b.count / V3_SITES.length) * 100)}
-          {@const active = readinessBands.includes(b.key)}
-          <button
-            type="button"
-            on:click={() => (readinessBands = toggleArrayItem(readinessBands, b.key))}
-            class="w-full text-left p-2 rounded-lg border transition-all cursor-pointer {active ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-200' : 'border-slate-100 bg-slate-50/60 hover:bg-slate-100/70'}"
-          >
-            <div class="flex items-center justify-between text-[11px] font-semibold mb-1">
-              <span class="text-slate-800">{b.label}</span>
-              <span class="{b.text} font-bold">{b.count} sites ({pct}%)</span>
-            </div>
-            <div class="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
-              <div class="h-full rounded-full {b.color}" style="width:{pct}%"></div>
-            </div>
-          </button>
-        {/each}
-      </div>
-    </div>
-
-    <!-- Right 3 cols: Top 5 Priority Sites -->
-    <div class="lg:col-span-3 bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs flex flex-col">
+    <!-- Right 4 cols: Top 5 Priority Sites -->
+    <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs flex flex-col">
       <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
         <div>
           <h3 class="text-xs font-bold text-slate-900">Priority Intervention Sites</h3>
@@ -790,7 +725,7 @@
           </button>
           {#each [
             { key: 'High risk', label: 'High risk', count: statusCounts['High risk'], dot: 'bg-rose-500' },
-            { key: 'At risk', label: 'At risk', count: statusCounts['At risk'], dot: 'bg-amber-500' },
+            { key: 'Medium risk', label: 'Medium risk', count: statusCounts['Medium risk'], dot: 'bg-amber-500' },
             { key: 'On track', label: 'On track', count: statusCounts['On track'], dot: 'bg-emerald-500' },
           ] as pill}
             {@const active = statusFilters.includes(pill.key)}

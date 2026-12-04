@@ -355,7 +355,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
     <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200/80 p-3 shadow-xs">
       <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
-        <h3 class="text-xs font-bold text-slate-900">Subject Visit & Casebook Freeze Timeline</h3>
+        <h3 class="text-xs font-bold text-slate-900">Subject Visit Dates</h3>
         <span class="text-[10px] font-semibold text-slate-400">Milestone Gate</span>
       </div>
       <div class="grid grid-cols-4 gap-2 text-center">
@@ -366,11 +366,6 @@
             <span class="text-[9px] text-slate-400 mt-0.5">{step.date}</span>
           </div>
         {/each}
-        <div class="flex flex-col items-center p-2 rounded-lg border {isFreezeEligible ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}">
-          <span class="w-3 h-3 rounded-full {isFreezeEligible ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
-          <span class="text-[10px] font-bold text-slate-900 mt-1 leading-tight">Freeze</span>
-          <span class="text-[9px] text-slate-500 mt-0.5">{isFreezeEligible ? 'Ready' : 'Blocked'}</span>
-        </div>
         <button
           type="button"
           on:click={() => openTargetDblModal()}

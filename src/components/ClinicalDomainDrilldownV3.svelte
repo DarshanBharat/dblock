@@ -278,7 +278,7 @@
   $: siteStatusCounts = {
     all: scopedBreakdownRows.length,
     'High risk': scopedBreakdownRows.filter((r) => r.status === 'High risk').length,
-    'At risk': scopedBreakdownRows.filter((r) => r.status === 'At risk').length,
+    'Medium risk': scopedBreakdownRows.filter((r) => r.status === 'Medium risk').length,
     'On track': scopedBreakdownRows.filter((r) => r.status === 'On track').length,
   };
 
@@ -349,7 +349,7 @@
     })
     .sort((a, b) => {
       const dir = siteSortDir === 'asc' ? 1 : -1;
-      const statusRank: Record<string, number> = { 'High risk': 3, 'At risk': 2, 'On track': 1 };
+      const statusRank: Record<string, number> = { 'High risk': 3, 'Medium risk': 2, 'On track': 1 };
       let cmp = 0;
       switch (siteSortCol) {
         case 'country':
@@ -390,8 +390,8 @@
         (b) => b.domain.toLowerCase() === currentDomain.name.toLowerCase()
       ) || subj.domainBreakdown[0];
     const completion = domEntry?.completion ?? subj.readiness;
-    const domainStatus: 'On track' | 'At risk' | 'High risk' =
-      completion >= 90 ? 'On track' : completion >= 70 ? 'At risk' : 'High risk';
+    const domainStatus: 'On track' | 'Medium risk' | 'High risk' =
+      completion >= 90 ? 'On track' : completion >= 70 ? 'Medium risk' : 'High risk';
     return {
       subj,
       domEntry,
@@ -411,7 +411,7 @@
   $: subjectStatusCounts = {
     all: scopedDomainSubjects.length,
     'High risk': scopedDomainSubjects.filter((s) => s.domainStatus === 'High risk').length,
-    'At risk': scopedDomainSubjects.filter((s) => s.domainStatus === 'At risk').length,
+    'Medium risk': scopedDomainSubjects.filter((s) => s.domainStatus === 'Medium risk').length,
     'On track': scopedDomainSubjects.filter((s) => s.domainStatus === 'On track').length,
   };
 
@@ -440,7 +440,7 @@
         'Conditionally Ready': 2,
         'Lock Ready': 1,
       };
-      const statusRank: Record<string, number> = { 'High risk': 3, 'At risk': 2, 'On track': 1 };
+      const statusRank: Record<string, number> = { 'High risk': 3, 'Medium risk': 2, 'On track': 1 };
       let cmp = 0;
       switch (subjectSortCol) {
         case 'id':
@@ -1738,7 +1738,7 @@
                   </button>
                   {#each [
                     { key: 'High risk', label: 'High risk', count: counts['High risk'], dot: 'bg-rose-500' },
-                    { key: 'At risk', label: 'At risk', count: counts['At risk'], dot: 'bg-amber-500' },
+                    { key: 'Medium risk', label: 'Medium risk', count: counts['Medium risk'], dot: 'bg-amber-500' },
                     { key: 'On track', label: 'On track', count: counts['On track'], dot: 'bg-emerald-500' },
                   ] as pill}
                     {@const active = statusFilters.includes(pill.key)}

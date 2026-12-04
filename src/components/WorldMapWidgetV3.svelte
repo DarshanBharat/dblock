@@ -37,7 +37,7 @@
 
   function getColors(riskLevel: string) {
     if (riskLevel === 'High risk') return { bg: '#e11d48', ring: '#f43f5e' };
-    if (riskLevel === 'At risk') return { bg: '#d97706', ring: '#f59e0b' };
+    if (riskLevel === 'Medium risk') return { bg: '#d97706', ring: '#f59e0b' };
     return { bg: '#059669', ring: '#10b981' };
   }
 
@@ -103,7 +103,7 @@
           for (const m of markers) {
             const r = m.options?.siteData?.riskLevel;
             if (r === 'High risk') hasHighRisk = true;
-            else if (r === 'At risk') hasAtRisk = true;
+            else if (r === 'Medium risk') hasAtRisk = true;
           }
 
           const color = hasHighRisk ? '#e11d48' : hasAtRisk ? '#d97706' : '#059669';
@@ -147,7 +147,7 @@
         const badgeClass =
           site.riskLevel === 'High risk'
             ? 'background:#fff1f2;color:#be123c;border:1px solid #fecdd3;'
-            : site.riskLevel === 'At risk'
+            : site.riskLevel === 'Medium risk'
             ? 'background:#fffbeb;color:#b45309;border:1px solid #fde68a;'
             : 'background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;';
 
@@ -261,7 +261,7 @@
   <!-- Bottom-left Legend -->
   <div class="absolute bottom-2 left-2.5 z-[400] flex items-center gap-3 px-2.5 py-1 rounded-md bg-white/95 backdrop-blur-xs border border-slate-200/90 shadow-xs text-[10px] font-medium text-slate-600 pointer-events-none">
     <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-600"></span> On track</span>
-    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-600"></span> At risk</span>
+    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-600"></span> Medium risk</span>
     <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-600"></span> High risk</span>
   </div>
 </div>

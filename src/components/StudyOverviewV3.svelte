@@ -129,7 +129,7 @@
           </h1>
           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            At Risk
+            Medium Risk
           </span>
         </div>
         <p class="text-[11px] text-slate-500 mt-0.5">{V3_STUDY_META.title}</p>

@@ -302,7 +302,7 @@
           </h1>
           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            At Risk
+            Medium Risk
           </span>
           {#if activeFilterCount > 0}
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">

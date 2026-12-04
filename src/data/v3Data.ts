@@ -11,7 +11,7 @@ export interface DomainSpec {
   readiness: number;
   expected: number;
   variance: number;
-  status: 'On track' | 'At risk' | 'High risk';
+  status: 'On track' | 'Medium risk' | 'High risk';
   predictedCompletion: string;
   dblImpactDays: number;
   kpi2Label: string;
@@ -40,7 +40,7 @@ export interface DomainSpec {
     trend7d: string;
     criticalItems: number;
     lastActivity: string;
-    status: 'On track' | 'At risk' | 'High risk';
+    status: 'On track' | 'Medium risk' | 'High risk';
   }[];
   topPendingTitle: string;
   topPendingRows: {
@@ -69,7 +69,7 @@ export interface V3SiteSpec {
   readiness: number;
   expectedReadiness: number;
   trend7d: number;
-  riskLevel: 'On track' | 'At risk' | 'High risk';
+  riskLevel: 'On track' | 'Medium risk' | 'High risk';
   criticalSubjects: number;
   hardGateBlockers: number;
   dblImpactDays: number;
@@ -188,9 +188,9 @@ export const V3_STUDY_META = {
   lslvDate: '30 Nov 2026',
   targetDbl: '15 Dec 2026',
   targetDblIso: '2026-12-15',
-  predictedDbl: '21 Dec 2026',
-  predictedDblIso: '2026-12-21',
-  delayDays: 6,
+  predictedDbl: '19 Dec 2026',
+  predictedDblIso: '2026-12-19',
+  delayDays: 4,
   probMeetingDbl: 28,
   overallReadiness: 72,
   expectedReadiness: 80,
@@ -213,13 +213,13 @@ export const V3_OVERVIEW_TREND = [
   { label: 'LSLV\n30 Nov', actual: null, expected: 93, forecast: 90 },
   { label: 'D+5\n5 Dec', actual: null, expected: 96, forecast: 95 },
   { label: 'Target DBL\n15 Dec', actual: null, expected: 100, forecast: 97 },
-  { label: 'Forecasted\n21 Dec', actual: null, expected: 100, forecast: 100 },
+  { label: 'Forecasted\n19 Dec', actual: null, expected: 100, forecast: 100 },
 ];
 
 export const V3_OVERVIEW_INSIGHTS = [
   {
     type: 'critical' as const,
-    title: 'External laboratory data reconciliation is the primary driver for the 6-day delay.',
+    title: 'External laboratory data reconciliation is the primary driver for the 4-day delay.',
     detail: 'Final vendor file expected by 10 Dec 2026. Historical delay risk: +2 days.',
   },
   {
@@ -334,7 +334,7 @@ export const V3_SITES: V3SiteSpec[] = [
     readiness: 68,
     expectedReadiness: 80,
     trend7d: 3,
-    riskLevel: 'At risk',
+    riskLevel: 'Medium risk',
     criticalSubjects: 6,
     hardGateBlockers: 1,
     dblImpactDays: 1,
@@ -361,7 +361,7 @@ export const V3_SITES: V3SiteSpec[] = [
     readiness: 71,
     expectedReadiness: 80,
     trend7d: 2,
-    riskLevel: 'At risk',
+    riskLevel: 'Medium risk',
     criticalSubjects: 3,
     hardGateBlockers: 0,
     dblImpactDays: 1,
@@ -387,7 +387,7 @@ export const V3_SITES: V3SiteSpec[] = [
     readiness: 74,
     expectedReadiness: 80,
     trend7d: 1,
-    riskLevel: 'At risk',
+    riskLevel: 'Medium risk',
     criticalSubjects: 3,
     hardGateBlockers: 0,
     dblImpactDays: 1,
@@ -413,7 +413,7 @@ export const V3_SITES: V3SiteSpec[] = [
     readiness: 77,
     expectedReadiness: 80,
     trend7d: 4,
-    riskLevel: 'At risk',
+    riskLevel: 'Medium risk',
     criticalSubjects: 2,
     hardGateBlockers: 0,
     dblImpactDays: 0,
@@ -439,7 +439,7 @@ export const V3_SITES: V3SiteSpec[] = [
     readiness: 80,
     expectedReadiness: 82,
     trend7d: 3,
-    riskLevel: 'At risk',
+    riskLevel: 'Medium risk',
     criticalSubjects: 2,
     hardGateBlockers: 0,
     dblImpactDays: 0,
@@ -1147,7 +1147,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     readiness: 85,
     expected: 90,
     variance: -5,
-    status: 'At risk',
+    status: 'Medium risk',
     predictedCompletion: '14 Dec 2026',
     dblImpactDays: 1,
     kpi2Label: 'Open Queries',
@@ -1250,9 +1250,9 @@ export const V3_DOMAINS: DomainSpec[] = [
     breakdownTitle: 'Source Breakdown',
     breakdownRows: [
       { country: 'Central Laboratory', siteId: 'LAB', subjects: 86, expected: 860, complete: 537, incomplete: 323, pctComplete: 62, trend7d: '-4%', criticalItems: 24, lastActivity: '10 Dec 2026', status: 'High risk' },
-      { country: 'Imaging (Central Read)', siteId: 'IMG', subjects: 54, expected: 540, complete: 340, incomplete: 200, pctComplete: 63, trend7d: '-2%', criticalItems: 14, lastActivity: '14 Dec 2026', status: 'At risk' },
-      { country: 'eCOA / ePRO', siteId: 'ECOA', subjects: 42, expected: 420, complete: 284, incomplete: 136, pctComplete: 68, trend7d: '+1%', criticalItems: 6, lastActivity: '12 Dec 2026', status: 'At risk' },
-      { country: 'IRT / Drug Supply', siteId: 'IRT', subjects: 30, expected: 300, complete: 220, incomplete: 80, pctComplete: 73, trend7d: '+4%', criticalItems: 4, lastActivity: '11 Dec 2026', status: 'At risk' },
+      { country: 'Imaging (Central Read)', siteId: 'IMG', subjects: 54, expected: 540, complete: 340, incomplete: 200, pctComplete: 63, trend7d: '-2%', criticalItems: 14, lastActivity: '14 Dec 2026', status: 'Medium risk' },
+      { country: 'eCOA / ePRO', siteId: 'ECOA', subjects: 42, expected: 420, complete: 284, incomplete: 136, pctComplete: 68, trend7d: '+1%', criticalItems: 6, lastActivity: '12 Dec 2026', status: 'Medium risk' },
+      { country: 'IRT / Drug Supply', siteId: 'IRT', subjects: 30, expected: 300, complete: 220, incomplete: 80, pctComplete: 73, trend7d: '+4%', criticalItems: 4, lastActivity: '11 Dec 2026', status: 'Medium risk' },
       { country: 'Biomarkers / Genomics', siteId: 'BIO', subjects: 12, expected: 60, complete: 29, incomplete: 31, pctComplete: 48, trend7d: '-3%', criticalItems: 0, lastActivity: '15 Dec 2026', status: 'High risk' },
     ],
     topPendingTitle: 'Top Pending Records (10)',
@@ -1271,7 +1271,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     readiness: 80,
     expected: 88,
     variance: -8,
-    status: 'At risk',
+    status: 'Medium risk',
     predictedCompletion: '13 Dec 2026',
     dblImpactDays: 1,
     kpi2Label: 'Unresolved Discrepancies',
@@ -1397,7 +1397,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     readiness: 75,
     expected: 90,
     variance: -15,
-    status: 'At risk',
+    status: 'Medium risk',
     predictedCompletion: '12 Dec 2026',
     dblImpactDays: 2,
     kpi2Label: 'Pending Form Signatures',
@@ -1603,7 +1603,7 @@ export const V3_SIMULATION_SCENARIOS: SimulationScenarioInput[] = [
 ];
 
 const RAW_PORTFOLIO = [
-  { id: 'CA-209-301', title: 'Dual Immunotherapy in Advanced NSCLC', indication: 'NSCLC (Stage IIIB/IV)', phase: 'Phase III', therapeuticArea: 'Oncology', sitesCount: 18, subjectsCount: 220, cleanSubjects: 158, readiness: 72, expected: 80, trend7d: -3, lslvDate: '01 Dec 2026', targetDbl: '15 Dec 2026', predictedDbl: '21 Dec 2026', delayDays: 6, probDelay: 72, riskTier: 'Critical' as const, hardGates: 8, criticalSites: 3, criticalDomain: 'External Data', criticalDriver: 'External lab reconciliation (#LXB-8921)', recoverableDays: 4, owner: 'Vendor Manager', actionStatus: 'Escalated' as const, countries: ['US', 'DE', 'KR', 'FR', 'JP', 'UK', 'CA', 'ES'], milestones: ['dbl', 'lslv', 'submissions'] },
+  { id: 'CA-209-301', title: 'Dual Immunotherapy in Advanced NSCLC', indication: 'NSCLC (Stage IIIB/IV)', phase: 'Phase III', therapeuticArea: 'Oncology', sitesCount: 18, subjectsCount: 220, cleanSubjects: 158, readiness: 72, expected: 80, trend7d: -3, lslvDate: '01 Dec 2026', targetDbl: '15 Dec 2026', predictedDbl: '19 Dec 2026', delayDays: 4, probDelay: 72, riskTier: 'Critical' as const, hardGates: 8, criticalSites: 3, criticalDomain: 'External Data', criticalDriver: 'External lab reconciliation (#LXB-8921)', recoverableDays: 4, owner: 'Vendor Manager', actionStatus: 'Escalated' as const, countries: ['US', 'DE', 'KR', 'FR', 'JP', 'UK', 'CA', 'ES'], milestones: ['dbl', 'lslv', 'submissions'] },
   { id: 'CV-301-201', title: 'Oral Factor XIa Inhibitor in AFib', indication: 'Atrial Fibrillation', phase: 'Phase III', therapeuticArea: 'Cardiology', sitesCount: 24, subjectsCount: 340, cleanSubjects: 231, readiness: 68, expected: 82, trend7d: -4, lslvDate: '22 Nov 2026', targetDbl: '05 Dec 2026', predictedDbl: '12 Dec 2026', delayDays: 7, probDelay: 88, riskTier: 'Critical' as const, hardGates: 10, criticalSites: 6, criticalDomain: 'Safety Reconciliation', criticalDriver: 'Unreconciled SAEs (Argus vs EDC)', recoverableDays: 3, owner: 'Safety Lead', actionStatus: 'Escalated' as const, countries: ['US', 'DE', 'UK', 'FR', 'IT', 'BR', 'CA'], milestones: ['dbl', 'safety_milestones', 'submissions'] },
   { id: 'ONC-777-101', title: 'ADC Monotherapy in Gastric Cancer', indication: 'HER2+ Gastric Cancer', phase: 'Phase II', therapeuticArea: 'Oncology', sitesCount: 14, subjectsCount: 145, cleanSubjects: 113, readiness: 78, expected: 80, trend7d: 2, lslvDate: '05 Dec 2026', targetDbl: '20 Dec 2026', predictedDbl: '24 Dec 2026', delayDays: 4, probDelay: 67, riskTier: 'High' as const, hardGates: 4, criticalSites: 2, criticalDomain: 'External Data', criticalDriver: 'Central lab ctDNA batch overdue', recoverableDays: 4, owner: 'Study Data Lead', actionStatus: 'In Progress' as const, countries: ['US', 'JP', 'KR', 'DE', 'TW'], milestones: ['dbl', 'lslv', 'protocol_amendments'] },
   { id: 'NEU-501-007', title: 'Tau Antisense in Early Alzheimer’s', indication: 'Early Alzheimer’s', phase: 'Phase II', therapeuticArea: 'Neurology', sitesCount: 16, subjectsCount: 180, cleanSubjects: 142, readiness: 79, expected: 84, trend7d: -1, lslvDate: '04 Dec 2026', targetDbl: '18 Dec 2026', predictedDbl: '21 Dec 2026', delayDays: 3, probDelay: 55, riskTier: 'High' as const, hardGates: 3, criticalSites: 2, criticalDomain: 'Query Resolution', criticalDriver: 'Endpoint-critical ADAS-Cog queries', recoverableDays: 2, owner: 'Clinical Ops Lead', actionStatus: 'Assigned' as const, countries: ['US', 'UK', 'CA', 'AU', 'DE'], milestones: ['dbl', 'lslv'] },

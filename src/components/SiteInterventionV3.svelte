@@ -29,6 +29,7 @@
   } from '../data/v3Data';
   import SubjectDrawerV3 from './SubjectDrawerV3.svelte';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
+  import { activeStudyDbl, formatDelayDays, openTargetDblModal } from '../lib/targetDbl';
 
   export let siteId: string;
   export let onBackToSites: () => void;
@@ -147,7 +148,7 @@
 
   function getSubjectRiskStatus(subj: V3SubjectRow): string {
     if (subj.classification === 'Hard Blocked') return 'High risk';
-    if (subj.classification === 'Action Required') return 'At risk';
+    if (subj.classification === 'Action Required') return 'Medium risk';
     return 'On track';
   }
 
@@ -202,7 +203,7 @@
 
   function statusBadgeClass(status: string) {
     if (status === 'High risk') return 'bg-rose-50 text-rose-700 border-rose-200';
-    if (status === 'At risk') return 'bg-amber-50 text-amber-700 border-amber-200';
+    if (status === 'Medium risk') return 'bg-amber-50 text-amber-700 border-amber-200';
     return 'bg-emerald-50 text-emerald-700 border-emerald-200';
   }
 
@@ -333,7 +334,18 @@
         <span class="text-xl font-extrabold text-slate-900">{Math.min(98, site.readiness + 6)}%</span>
         <span class="text-[10px] text-slate-500">SDV complete</span>
       </div>
-      <div class="mt-1 text-[10px] text-slate-500">Target DBL: {V3_STUDY_META.targetDbl}</div>
+      <button
+        type="button"
+        on:click={() => openTargetDblModal()}
+        title="Click to adjust Target DBL / simulate delay (defaults to Forecasted DBL Date)"
+        class="mt-1 inline-flex items-center gap-1 text-[10px] text-slate-500 hover:text-blue-600 cursor-pointer group"
+      >
+        <span>Target DBL:</span>
+        <span class="font-semibold text-slate-700 group-hover:text-blue-600 underline decoration-dotted decoration-slate-300 underline-offset-2">{$activeStudyDbl.targetDbl}</span>
+        <span class="px-1 py-0.25 rounded text-[8px] font-bold {$activeStudyDbl.delayDays > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+          {formatDelayDays($activeStudyDbl.delayDays)}
+        </span>
+      </button>
     </div>
   </div>
 
@@ -573,7 +585,7 @@
           on:click={() => (patientTab = 'readiness')}
           class="pb-1 border-b-2 cursor-pointer inline-flex items-center gap-1.5 transition-colors {patientTab === 'readiness' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}"
         >
-          <span>Patient Readiness</span>
+          <span>Patient Details</span>
           <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {patientTab === 'readiness' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}">{filteredSubjects.length}</span>
         </button>
         <button
@@ -581,7 +593,7 @@
           on:click={() => (patientTab = 'domain_tracker')}
           class="pb-1 border-b-2 cursor-pointer inline-flex items-center gap-1.5 transition-colors {patientTab === 'domain_tracker' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-800'}"
         >
-          <span>Patient Domain Tracker (8 Domains)</span>
+          <span>Domain Wise Patient Readiness</span>
           <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold {patientTab === 'domain_tracker' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}">8 domains</span>
         </button>
       </div>
@@ -637,7 +649,7 @@
         label="Status"
         options={[
           { value: 'High risk', label: 'High risk', dotColor: '#f43f5e' },
-          { value: 'At risk', label: 'At risk', dotColor: '#f59e0b' },
+          { value: 'Medium risk', label: 'Medium risk', dotColor: '#f59e0b' },
           { value: 'On track', label: 'On track', dotColor: '#10b981' },
         ]}
         selected={domainStatusFilters}

@@ -216,7 +216,7 @@
           </h1>
           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            At Risk
+            Medium Risk
           </span>
           {#if activeFilterCount > 0}
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-bold text-blue-700">
@@ -774,7 +774,7 @@
           <h3 class="text-xs font-bold text-slate-900 mb-2">Cumulative Impact (Waterfall)</h3>
           <div class="grid grid-cols-5 gap-1.5 items-end h-36 pt-4 text-center text-[10px]">
             <div class="flex flex-col items-center justify-end h-full">
-              <span class="font-bold text-rose-600 mb-1">21 Dec</span>
+              <span class="font-bold text-rose-600 mb-1">{$activeStudyDbl.predictedDbl.slice(0, 6)}</span>
               <div class="w-10 rounded-t bg-rose-500" style="height: 82px"></div>
               <span class="text-slate-500 mt-1 leading-tight">Current</span>
             </div>
