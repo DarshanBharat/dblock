@@ -8,6 +8,7 @@
     normalizeV3Weights,
     computeCompositeReadiness,
   } from '../lib/v3Weights';
+  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
   import SubjectDrawerV3 from './SubjectDrawerV3.svelte';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
 
@@ -740,11 +741,27 @@
           {/if}
         </button>
       </div>
-      <div class="text-[11px]">
-        Target DBL: <span class="font-semibold text-slate-800">{V3_STUDY_META.targetDbl}</span>
-        <span class="mx-1.5 text-slate-300">|</span>
-        Predicted DBL: <span class="font-bold text-rose-600">{V3_STUDY_META.predictedDbl} (+{V3_STUDY_META.delayDays}d)</span>
-        <span class="mx-1.5 text-slate-300">|</span>
+      <div class="text-[11px] flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5">
+        <button
+          type="button"
+          on:click={() => openTargetDblModal()}
+          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          class="inline-flex items-center gap-1 text-slate-600 hover:text-blue-600 cursor-pointer group"
+        >
+          <span>Target DBL:</span>
+          <span class="font-semibold text-slate-800 group-hover:text-blue-600 underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">{$activeStudyDbl.targetDbl}</span>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold {$activeStudyDbl.delayDays > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+            {formatDelayDays($activeStudyDbl.delayDays)}
+          </span>
+        </button>
+        <span class="text-slate-300">|</span>
+        <span>
+          Predicted DBL:
+          <span class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+            {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
+          </span>
+        </span>
+        <span class="text-slate-300">|</span>
         <span class="text-[10px] text-slate-400">Last refreshed: {V3_STUDY_META.lastRefreshed}</span>
       </div>
     </div>

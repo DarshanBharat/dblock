@@ -17,6 +17,7 @@
     Building2,
   } from '@lucide/svelte';
   import { V3_SUBJECT_ROWS, V3_STUDY_META, V3_SITES, countryFlag } from '../data/v3Data';
+  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
 
   export let subjectId: string;
   export let onBack: () => void;
@@ -217,7 +218,21 @@
             Open Action Workbench <ExternalLink size={12} />
           </button>
         </div>
-        <span class="text-[10px] text-slate-400">Target DBL: {V3_STUDY_META.targetDbl} · Last activity: {subject.lastActivity}</span>
+        <div class="text-[10px] text-slate-400 flex flex-wrap items-center justify-end gap-1.5">
+          <button
+            type="button"
+            on:click={() => openTargetDblModal()}
+            title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+            class="inline-flex items-center gap-1 hover:text-blue-600 cursor-pointer group"
+          >
+            <span>Target DBL:</span>
+            <span class="font-semibold text-slate-600 group-hover:text-blue-600 underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">{$activeStudyDbl.targetDbl}</span>
+            <span class="px-1 py-0.25 rounded text-[9px] font-bold {$activeStudyDbl.delayDays > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+              {formatDelayDays($activeStudyDbl.delayDays)}
+            </span>
+          </button>
+          <span>· Last activity: {subject.lastActivity}</span>
+        </div>
       </div>
     </div>
 
@@ -356,11 +371,17 @@
           <span class="text-[10px] font-bold text-slate-900 mt-1 leading-tight">Freeze</span>
           <span class="text-[9px] text-slate-500 mt-0.5">{isFreezeEligible ? 'Ready' : 'Blocked'}</span>
         </div>
-        <div class="flex flex-col items-center p-2 rounded-lg bg-slate-50/70 border border-slate-100">
+        <button
+          type="button"
+          on:click={() => openTargetDblModal()}
+          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          class="flex flex-col items-center p-2 rounded-lg bg-slate-50/70 hover:bg-blue-50/60 border border-slate-100 hover:border-blue-200 transition-colors cursor-pointer"
+        >
           <span class="w-3 h-3 rounded-full bg-blue-500"></span>
           <span class="text-[10px] font-bold text-slate-800 mt-1 leading-tight">DBL Lock</span>
-          <span class="text-[9px] text-slate-400 mt-0.5">{V3_STUDY_META.targetDbl}</span>
-        </div>
+          <span class="text-[9px] text-slate-500 mt-0.5">{$activeStudyDbl.targetDbl}</span>
+          <span class="text-[8px] font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">{formatDelayDays($activeStudyDbl.delayDays)}</span>
+        </button>
       </div>
     </div>
 

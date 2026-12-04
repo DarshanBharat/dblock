@@ -21,12 +21,14 @@
   import SiteInterventionV3 from './components/SiteInterventionV3.svelte';
   import SubjectDetailV3 from './components/SubjectDetailV3.svelte';
   import DomainTargetSettingsModal from './components/DomainTargetSettingsModal.svelte';
+  import TargetDblModal from './components/TargetDblModal.svelte';
 
   import { initialize } from './lib/workflow';
 
   // Active top-level tab
   let activeTab = 'portfolio';
   let showTargetSettings = false;
+  let actionsSubTab: 'actions' | 'simulations' = 'actions';
 
   // Deep readiness category & domain drilldown state
   let selectedReadinessCategory: string | null = null;
@@ -118,6 +120,11 @@
       return;
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleOpenSimulations() {
+    actionsSubTab = 'simulations';
+    handleSelectTab('actions_sim');
   }
 
   function handleSelectDomain(domainId: string) {
@@ -255,6 +262,7 @@
 
           {:else if activeTab === 'actions_sim'}
             <ActionsSimulationV3
+              bind:activeSubTab={actionsSubTab}
               onSelectTab={handleSelectTab}
               onSelectSite={handleSelectSite}
             />
@@ -341,5 +349,6 @@
   </main>
 
   <DomainTargetSettingsModal bind:open={showTargetSettings} />
+  <TargetDblModal onOpenSimulations={handleOpenSimulations} />
 
 </div>

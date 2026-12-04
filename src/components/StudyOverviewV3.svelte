@@ -9,7 +9,8 @@
     ChevronRight,
     FileText,
     SlidersHorizontal,
-    RotateCcw
+    RotateCcw,
+    Calendar
   } from '@lucide/svelte';
   import {
     V3_STUDY_META,
@@ -26,6 +27,7 @@
     normalizeV3Weights,
     computeCompositeReadiness,
   } from '../lib/v3Weights';
+  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
   import WorldMapWidgetV3 from './WorldMapWidgetV3.svelte';
 
   export let onSelectTab: (tab: string) => void;
@@ -166,15 +168,27 @@
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Target DBL</div>
-        <div class="font-semibold text-slate-800">{V3_STUDY_META.targetDbl}</div>
+        <button
+          type="button"
+          on:click={() => openTargetDblModal()}
+          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          class="inline-flex flex-wrap items-center gap-1 font-semibold text-slate-800 hover:text-blue-600 cursor-pointer group text-left"
+        >
+          <span class="underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">{$activeStudyDbl.targetDbl}</span>
+          <span class="px-1.5 py-0.5 rounded text-[9px] font-bold {$activeStudyDbl.delayDays > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+            {formatDelayDays($activeStudyDbl.delayDays)}
+          </span>
+        </button>
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Predicted DBL (P80)</div>
-        <div class="font-bold text-rose-600">{V3_STUDY_META.predictedDbl} (+{V3_STUDY_META.delayDays}d)</div>
+        <div class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+          {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
+        </div>
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Prob. of Meeting DBL</div>
-        <div class="font-bold text-rose-600">{V3_STUDY_META.probMeetingDbl}%</div>
+        <div class="font-bold {$activeStudyDbl.probMeetingDbl >= 70 ? 'text-emerald-600' : $activeStudyDbl.probMeetingDbl >= 45 ? 'text-amber-600' : 'text-rose-600'}">{$activeStudyDbl.probMeetingDbl}%</div>
       </div>
     </div>
   </div>
@@ -229,10 +243,25 @@
       <div>
         <div class="text-[11px] font-medium text-slate-500">Predicted DBL Date (P80)</div>
         <div class="mt-0.5 flex items-baseline gap-2">
-          <span class="text-xl font-bold text-slate-900">{V3_STUDY_META.predictedDbl}</span>
-          <span class="text-[11px] font-bold text-rose-600">+{V3_STUDY_META.delayDays} days</span>
+          <span class="text-xl font-bold text-slate-900">{$activeStudyDbl.predictedDbl}</span>
+          <span class="text-[11px] font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+            {formatDelayDays($activeStudyDbl.delayDays, true)}
+          </span>
         </div>
-        <div class="mt-1.5 text-[10px] text-slate-500">Target DBL: {V3_STUDY_META.targetDbl}</div>
+        <button
+          type="button"
+          on:click={() => openTargetDblModal()}
+          title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+          class="mt-1.5 inline-flex items-center gap-1 text-[10px] text-slate-600 hover:text-blue-700 cursor-pointer group"
+        >
+          <Calendar size={10} class="text-blue-500 shrink-0" />
+          <span class="underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">
+            Target DBL: <strong class="text-slate-800 group-hover:text-blue-700">{$activeStudyDbl.targetDbl}</strong>
+          </span>
+          <span class="px-1 py-0.25 rounded text-[9px] font-bold {$activeStudyDbl.delayDays > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">
+            {formatDelayDays($activeStudyDbl.delayDays)}
+          </span>
+        </button>
         <div class="mt-0.5 text-[10px] text-slate-500">
           Confidence: <span class="font-semibold text-slate-700">{V3_STUDY_META.confidence}</span> · P50: 19 Dec · P90: 23 Dec
         </div>
@@ -240,7 +269,7 @@
       <div class="mt-2 pt-1.5 border-t border-slate-100">
         <button
           type="button"
-          on:click={() => onSelectTab('actions_sim')}
+          on:click={() => openTargetDblModal()}
           class="w-full inline-flex items-center justify-between text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
         >
           <span>Simulate DBL Recovery</span>
@@ -254,10 +283,10 @@
       <div>
         <div class="text-[11px] font-medium text-slate-500">Probability of Meeting DBL</div>
         <div class="mt-0.5 flex items-baseline gap-2">
-          <span class="text-2xl font-bold text-slate-900">{V3_STUDY_META.probMeetingDbl}%</span>
+          <span class="text-2xl font-bold text-slate-900">{$activeStudyDbl.probMeetingDbl}%</span>
         </div>
         <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-          <div class="h-full bg-rose-500 rounded-full" style="width: {V3_STUDY_META.probMeetingDbl}%"></div>
+          <div class="h-full rounded-full transition-all {$activeStudyDbl.probMeetingDbl >= 70 ? 'bg-emerald-500' : $activeStudyDbl.probMeetingDbl >= 45 ? 'bg-amber-500' : 'bg-rose-500'}" style="width: {$activeStudyDbl.probMeetingDbl}%"></div>
         </div>
         <div class="mt-1 text-[10px] text-slate-500">
           Velocity: {V3_STUDY_META.currentVelocity} (req {V3_STUDY_META.requiredVelocity})

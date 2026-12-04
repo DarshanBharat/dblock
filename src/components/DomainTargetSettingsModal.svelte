@@ -14,6 +14,7 @@
     type TherapeuticArea,
     type StudyPhase,
   } from '../lib/domainTargets.svelte';
+  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
 
   let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -300,23 +301,38 @@
               </th>
               {#each draft.intervals as iv (iv.id)}
                 <th class="py-2 px-2 text-center font-bold min-w-[92px]">
-                  <div class="inline-flex items-center gap-1">
-                    <span>{iv.label}</span>
-                    {#if iv.daysBeforeDbl > 0 && draft.intervals.length > 2}
-                      <button
-                        type="button"
-                        onclick={() => handleRemoveInterval(iv.id)}
-                        class="text-slate-300 hover:text-rose-600 transition-colors cursor-pointer"
-                        title="Remove {iv.label}"
-                        aria-label="Remove {iv.label}"
-                      >
-                        <Trash2 size={11} />
-                      </button>
-                    {/if}
-                  </div>
-                  <div class="text-[9px] font-normal text-slate-400 normal-case">
-                    {iv.daysBeforeDbl === 0 ? 'Lock Day (0d)' : `-${iv.daysBeforeDbl} days`}
-                  </div>
+                  {#if iv.daysBeforeDbl === 0}
+                    <button
+                      type="button"
+                      onclick={() => openTargetDblModal()}
+                      title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+                      class="inline-flex flex-col items-center gap-0.5 hover:text-blue-600 cursor-pointer group"
+                    >
+                      <span class="underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">{iv.label}</span>
+                      <span class="text-[9px] font-semibold text-slate-500 normal-case">{$activeStudyDbl.targetDbl}</span>
+                      <span class="px-1 py-0.25 rounded text-[8px] font-bold normal-case {$activeStudyDbl.delayDays > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                        {formatDelayDays($activeStudyDbl.delayDays)}
+                      </span>
+                    </button>
+                  {:else}
+                    <div class="inline-flex items-center gap-1">
+                      <span>{iv.label}</span>
+                      {#if draft.intervals.length > 2}
+                        <button
+                          type="button"
+                          onclick={() => handleRemoveInterval(iv.id)}
+                          class="text-slate-300 hover:text-rose-600 transition-colors cursor-pointer"
+                          title="Remove {iv.label}"
+                          aria-label="Remove {iv.label}"
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      {/if}
+                    </div>
+                    <div class="text-[9px] font-normal text-slate-400 normal-case">
+                      -{iv.daysBeforeDbl} days
+                    </div>
+                  {/if}
                 </th>
               {/each}
               <th class="py-2 pl-3 text-center font-bold w-[104px]">Sparkline</th>

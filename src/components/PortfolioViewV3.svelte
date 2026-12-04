@@ -20,6 +20,12 @@
     Layers,
   } from '@lucide/svelte';
   import { V3_PORTFOLIO_STUDIES, countryFlag, type V3PortfolioStudy } from '../data/v3Data';
+  import {
+    targetDblOverrides,
+    resolvePortfolioStudyDbl,
+    openTargetDblModal,
+    formatDelayDays,
+  } from '../lib/targetDbl';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
 
   export let onSelectStudy: (studyId: string) => void;
@@ -104,7 +110,34 @@
     (trajectoryFilter !== 'all' ? 1 : 0) +
     (recoverableOnly ? 1 : 0);
 
-  $: filteredStudies = V3_PORTFOLIO_STUDIES.filter((s) => {
+  $: liveStudies = V3_PORTFOLIO_STUDIES.map((s) => {
+    const dbl = resolvePortfolioStudyDbl(s, $targetDblOverrides);
+    return {
+      ...s,
+      targetDbl: dbl.targetDbl,
+      delayDays: Math.max(0, dbl.delayDays),
+      rawDelayDays: dbl.delayDays,
+      originalTargetDblIso: dbl.originalTargetDblIso,
+      targetDblIso: dbl.targetDblIso,
+      predictedDblIso: dbl.predictedDblIso,
+      baseProbPct: Math.max(5, Math.min(95, 100 - s.probDelay)),
+      baseDelayDays: s.delayDays,
+    };
+  });
+
+  function openStudyTargetModal(st: (typeof liveStudies)[number]) {
+    openTargetDblModal({
+      studyId: st.id,
+      studyTitle: st.title,
+      originalTargetDblIso: st.originalTargetDblIso,
+      currentTargetDblIso: st.targetDblIso,
+      predictedDblIso: st.predictedDblIso,
+      baseProbPct: st.baseProbPct,
+      baseDelayDays: st.baseDelayDays,
+    });
+  }
+
+  $: filteredStudies = liveStudies.filter((s) => {
     const q = studySearch.trim().toLowerCase();
     if (q) {
       const hit =
@@ -558,11 +591,21 @@
                   </div>
                 </td>
                 <td class="px-3 py-2.5 text-[11px]">
-                  <div class="font-medium text-slate-700">{st.targetDbl}</div>
-                  <div class="font-bold {st.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">{st.predictedDbl}</div>
+                  <button
+                    type="button"
+                    on:click|stopPropagation={() => openStudyTargetModal(st)}
+                    title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+                    class="inline-flex flex-wrap items-center gap-1 font-medium text-slate-700 hover:text-blue-600 cursor-pointer group/dbl text-left"
+                  >
+                    <span class="underline decoration-dotted decoration-slate-300 group-hover/dbl:decoration-blue-500 underline-offset-2">{st.targetDbl}</span>
+                    <span class="px-1 py-0.25 rounded text-[9px] font-bold {st.rawDelayDays > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                      {formatDelayDays(st.rawDelayDays)}
+                    </span>
+                  </button>
+                  <div class="font-bold mt-0.5 {st.rawDelayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">{st.predictedDbl}</div>
                 </td>
-                <td class="px-3 py-2.5 text-right font-mono font-bold {st.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-                  {st.delayDays > 0 ? `+${st.delayDays}d` : '0d'}
+                <td class="px-3 py-2.5 text-right font-mono font-bold {st.rawDelayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+                  {st.rawDelayDays > 0 ? `+${st.rawDelayDays}d` : `${st.rawDelayDays}d`}
                 </td>
                 <td class="px-3 py-2.5 text-right font-mono font-bold {st.hardGates > 0 ? 'text-rose-600' : 'text-slate-400'}">
                   {st.hardGates}
@@ -590,9 +633,11 @@
       <!-- Cards View -->
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {#each sortedStudies as st}
-          <button
-            type="button"
+          <div
+            role="button"
+            tabindex="0"
             on:click={() => onSelectStudy(st.id)}
+            on:keydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectStudy(st.id); } }}
             class="text-left p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-white hover:border-blue-300 hover:shadow-sm transition-all cursor-pointer space-y-2.5"
           >
             <div class="flex items-start justify-between gap-2">
@@ -611,9 +656,15 @@
             <div>
               <div class="flex items-center justify-between text-[11px] mb-1">
                 <span class="text-slate-500">Readiness ({st.readiness}% vs {st.expected}%)</span>
-                <span class="font-bold {st.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-                  {st.delayDays > 0 ? `+${st.delayDays}d delay` : 'On track'}
-                </span>
+                <button
+                  type="button"
+                  on:click|stopPropagation={() => openStudyTargetModal(st)}
+                  title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
+                  class="inline-flex items-center gap-1 font-bold hover:underline cursor-pointer {st.rawDelayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
+                >
+                  <span class="text-[10px] font-semibold text-slate-600">Target {st.targetDbl}</span>
+                  <span>({formatDelayDays(st.rawDelayDays)})</span>
+                </button>
               </div>
               <div class="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
                 <div class="h-full rounded-full {readinessBarColor(st.readiness, st.expected)}" style="width:{st.readiness}%"></div>
@@ -626,7 +677,7 @@
               <span class="text-slate-500">Owner: <strong class="text-slate-700">{st.owner}</strong></span>
               <span class="px-1.5 py-0.5 rounded border font-bold {statusBadge(st.actionStatus)}">{st.actionStatus}</span>
             </div>
-          </button>
+          </div>
         {/each}
       </div>
     {/if}
