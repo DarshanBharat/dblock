@@ -2,14 +2,14 @@ import { writable } from 'svelte/store';
 import type { DomainSpec } from '../data/v3Data';
 
 export const DEFAULT_V3_WEIGHTS: Record<string, number> = {
-  edc: 20,
-  queries: 15,
-  external_data: 20,
-  safety: 15,
-  coding: 8,
-  pi_signatures: 10,
-  deviations: 6,
-  sdv: 6,
+  edc: 12.5,
+  queries: 12.5,
+  external_data: 12.5,
+  safety: 12.5,
+  coding: 12.5,
+  pi_signatures: 12.5,
+  deviations: 12.5,
+  sdv: 12.5,
 };
 
 export type V3WeightPreset = 'balanced' | 'safety_ext' | 'edc_query';
@@ -59,9 +59,9 @@ export function normalizeV3Weights(current: Record<string, number>, domains: Dom
   const keys = domains.map((d) => d.id);
   keys.forEach((k, i) => {
     if (i === keys.length - 1) {
-      next[k] = Math.max(0, 100 - running);
+      next[k] = Math.max(0, Math.round((100 - running) * 10) / 10);
     } else {
-      const val = Math.round(((current[k] ?? 0) / total) * 100);
+      const val = Math.round(((current[k] ?? 0) / total) * 1000) / 10;
       next[k] = val;
       running += val;
     }

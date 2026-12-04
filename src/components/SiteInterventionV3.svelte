@@ -121,7 +121,7 @@
     { match: 'Medical Coding', short: 'Medical Coding' },
     { match: 'PI Signatures', short: 'PI Signatures' },
     { match: 'Protocol Deviations', short: 'Protocol Deviations' },
-    { match: 'SDV / SDR', short: 'SDV / SDR' },
+    { match: 'SDV', short: 'SDV' },
   ];
   let subjectSearch = '';
   let classificationFilters: string[] = [];

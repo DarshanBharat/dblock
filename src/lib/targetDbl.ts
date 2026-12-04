@@ -219,6 +219,13 @@ export interface TargetDblModalContext {
 
 export const targetDblModalState = writable<TargetDblModalContext | null>(null);
 
+/** Controls whether Predicted DBL dates are expanded across views (collapsed by default). */
+export const showPredictedDbl = writable<boolean>(false);
+
+export function togglePredictedDbl(): void {
+  showPredictedDbl.update((v) => !v);
+}
+
 export function openTargetDblModal(ctx?: Partial<TargetDblModalContext>): void {
   const active = get(activeStudyDbl);
   targetDblModalState.set({

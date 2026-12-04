@@ -34,7 +34,7 @@
     'Medical Coding': 'coding',
     'PI Signatures': 'pi_signatures',
     'Protocol Deviations': 'deviations',
-    'SDV / SDR': 'sdv',
+    'SDV': 'sdv',
   };
 
   $: subjectIndex = Math.max(
@@ -94,7 +94,7 @@
     if (c.includes('cod')) return 'Medical Coding';
     if (c.includes('sig')) return 'PI Signatures';
     if (c.includes('dev')) return 'Protocol Deviations';
-    if (c.includes('sdv')) return 'SDV / SDR';
+    if (c.includes('sdv')) return 'SDV';
     return 'Query Resolution';
   }
 
@@ -107,7 +107,7 @@
     { id: `COD-CLS-${subject.siteId}-06`, category: 'Medical Coding', domain: 'Medical Coding', issue: 'MedDRA v26.1 & WHODrug dictionary coding approved', severity: 'Routine', daysOpen: 0, status: 'Closed', closedDate: '21 Oct 2026' },
     { id: `SIG-CLS-${subject.siteId}-07`, category: 'PI Signatures', domain: 'PI Signatures', issue: 'Screening & Day 1 eCRFs electronically signed by PI', severity: 'Routine', daysOpen: 0, status: 'Closed', closedDate: '20 Oct 2026' },
     { id: `PD-CLS-${subject.siteId}-08`, category: 'Protocol Deviations', domain: 'Protocol Deviations', issue: 'Week 12 visit window (+2d) deviation reviewed & closed', severity: 'Routine', daysOpen: 0, status: 'Closed', closedDate: '23 Oct 2026' },
-    { id: `SDV-CLS-${subject.siteId}-09`, category: 'SDV / SDR', domain: 'SDV / SDR', issue: '100% source data verification completed for Visits 1–4', severity: 'Routine', daysOpen: 0, status: 'Closed', closedDate: '27 Oct 2026' },
+    { id: `SDV-CLS-${subject.siteId}-09`, category: 'SDV', domain: 'SDV', issue: '100% source data verification completed for Visits 1–4', severity: 'Routine', daysOpen: 0, status: 'Closed', closedDate: '27 Oct 2026' },
   ];
 
   $: allSubjectItems = [

@@ -784,14 +784,14 @@ const HERO_SUBJECTS: Record<string, V3SubjectRow> = {
       { domain: 'Medical Coding', status: 'Complete', details: 'All applicable terms coded', completion: 100 },
       { domain: 'PI Signatures', status: 'Action Required', details: '1 signature pending (EOS)', completion: 88 },
       { domain: 'Protocol Deviations', status: 'Complete', details: 'No open deviations', completion: 100 },
-      { domain: 'SDV / SDR', status: 'Action Required', details: '3 forms pending SDV', completion: 70 },
+      { domain: 'SDV', status: 'Action Required', details: '3 forms pending SDV', completion: 70 },
     ],
     openItems: [
       { category: 'Query Management', id: 'QRY-104-2026-001', issue: 'Endpoint date mismatch (Tumor Assessment)', severity: 'Critical', daysOpen: 12 },
       { category: 'External Data', id: 'LAB-104-024', issue: 'Lab result not received (Week 24)', severity: 'Critical', daysOpen: 10 },
       { category: 'PI Signature', id: 'SIG-104-012', issue: 'Investigator signature pending (EOS)', severity: 'Routine', daysOpen: 8 },
-      { category: 'SDV / SDR', id: 'SDV-104-012A', issue: 'SDV pending – Tumor Assessment', severity: 'Routine', daysOpen: 7 },
-      { category: 'SDV / SDR', id: 'SDV-104-012B', issue: 'SDV pending – Safety Follow-up', severity: 'Routine', daysOpen: 6 },
+      { category: 'SDV', id: 'SDV-104-012A', issue: 'SDV pending – Tumor Assessment', severity: 'Routine', daysOpen: 7 },
+      { category: 'SDV', id: 'SDV-104-012B', issue: 'SDV pending – Safety Follow-up', severity: 'Routine', daysOpen: 6 },
     ],
     risksAndImpact: [
       { level: 'Critical', text: 'Endpoint-critical query open on Tumor Assessment. Needs site response; may impact analysis dataset if not resolved.' },
@@ -844,7 +844,7 @@ const HERO_SUBJECTS: Record<string, V3SubjectRow> = {
       { domain: 'Medical Coding', status: 'Action Required', details: '1 low confidence term', completion: 80 },
       { domain: 'PI Signatures', status: 'Action Required', details: 'Week 24 signature overdue', completion: 50 },
       { domain: 'Protocol Deviations', status: 'Action Required', details: '1 major eligibility deviation', completion: 60 },
-      { domain: 'SDV / SDR', status: 'Action Required', details: 'SDV pending on lesion', completion: 55 },
+      { domain: 'SDV', status: 'Action Required', details: 'SDV pending on lesion', completion: 55 },
     ],
     openItems: [
       { category: 'Safety Reconciliation', id: 'SAE-2026-017', issue: 'SAE outcome mismatch (Recovered vs Fatal)', severity: 'Critical', daysOpen: 10 },
@@ -900,7 +900,7 @@ const HERO_SUBJECTS: Record<string, V3SubjectRow> = {
       { domain: 'Medical Coding', status: 'Action Required', details: '1 WHODrug term pending', completion: 85 },
       { domain: 'PI Signatures', status: 'Action Required', details: 'EOS casebook unsigned', completion: 60 },
       { domain: 'Protocol Deviations', status: 'Complete', details: '1 important deviation tracked', completion: 90 },
-      { domain: 'SDV / SDR', status: 'Action Required', details: 'SDR pending on AE', completion: 70 },
+      { domain: 'SDV', status: 'Action Required', details: 'SDV pending on AE', completion: 70 },
     ],
     openItems: [
       { category: 'Safety Reconciliation', id: 'SAE-2026-001', issue: 'SAE seriousness mismatch (Non-Serious vs Serious)', severity: 'Critical', daysOpen: 12 },
@@ -1054,7 +1054,7 @@ function buildAllSubjects(): V3SubjectRow[] {
           { domain: 'Medical Coding', status: 'Complete', details: 'All terms coded', completion: 100 },
           { domain: 'PI Signatures', status: classification === 'Lock Ready' ? 'Complete' : 'Action Required', details: classification === 'Lock Ready' ? 'Signed' : 'Signature pending', completion: classification === 'Lock Ready' ? 100 : 75 },
           { domain: 'Protocol Deviations', status: 'Complete', details: 'Reviewed', completion: 100 },
-          { domain: 'SDV / SDR', status: readiness >= 85 ? 'Complete' : 'Action Required', details: readiness >= 85 ? 'Verified' : 'SDV pending', completion: Math.min(100, readiness + 5) },
+          { domain: 'SDV', status: readiness >= 85 ? 'Complete' : 'Action Required', details: readiness >= 85 ? 'Verified' : 'SDV pending', completion: Math.min(100, readiness + 5) },
         ],
         openItems,
         risksAndImpact:
@@ -1515,7 +1515,7 @@ export const V3_DOMAINS: DomainSpec[] = [
   },
   {
     id: 'sdv',
-    name: 'SDV / SDR',
+    name: 'SDV',
     subtitle: 'Track monitoring verification and data review status to ensure data quality and regulatory compliance.',
     readiness: 87,
     expected: 90,
@@ -1523,14 +1523,14 @@ export const V3_DOMAINS: DomainSpec[] = [
     status: 'On track',
     predictedCompletion: '14 Dec 2026',
     dblImpactDays: 1,
-    kpi2Label: 'Pending SDV / SDR Items',
+    kpi2Label: 'Pending SDV Items',
     kpi2Value: '520',
     kpi2Delta: '+60 vs last week',
     kpi2Sub: 'Across 98 subjects (22 critical)',
     kpi3Label: 'Sites with >20% Pending',
     kpi3Value: '4 / 18',
     kpi3Sub: 'Site 104 (US), Site 317 (DE), Site 405 (KR), Site 208 (FR)',
-    trendLabel: 'SDV/SDR Completion Trend',
+    trendLabel: 'SDV Completion Trend',
     trendSeries: [
       { label: 'D-60', actual: 62, expected: 65, forecast: null },
       { label: 'D-45', actual: 70, expected: 74, forecast: null },
@@ -1544,7 +1544,7 @@ export const V3_DOMAINS: DomainSpec[] = [
     donutCenterValue: '520',
     donutSegments: [
       { label: 'SDV (On-site)', count: 208, pct: 40, color: '#3b82f6' },
-      { label: 'SDR (Remote)', count: 130, pct: 25, color: '#f59e0b' },
+      { label: 'SDV (Remote)', count: 130, pct: 25, color: '#f59e0b' },
       { label: 'Critical Fields SDV', count: 104, pct: 20, color: '#ef4444' },
       { label: 'Pending CRA Review', count: 52, pct: 10, color: '#10b981' },
       { label: 'Others', count: 26, pct: 5, color: '#94a3b8' },
@@ -1568,12 +1568,12 @@ export const V3_DOMAINS: DomainSpec[] = [
       lastActivity: s.lastActivity,
       status: s.riskLevel,
     })),
-    topPendingTitle: 'Top Pending SDV / SDR Items (10)',
+    topPendingTitle: 'Top Pending SDV Items (10)',
     topPendingRows: [
       { id: 'SDV-001', subjectId: 'CA209-301-317-006', siteId: '317', visit: 'Week 24', form: 'Tumor Assessment', issue: 'SDV pending on primary endpoint lesion', daysOpen: 16, criticality: 'Critical', owner: 'CRA', status: 'Open', actionLabel: 'Inspect' },
-      { id: 'SDV-002', subjectId: 'CA209-301-405-014', siteId: '405', visit: 'Week 12', form: 'Safety Follow-up', issue: 'SDR pending on AE severity', daysOpen: 12, criticality: 'High', owner: 'DM', status: 'Open', actionLabel: 'Inspect' },
+      { id: 'SDV-002', subjectId: 'CA209-301-405-014', siteId: '405', visit: 'Week 12', form: 'Safety Follow-up', issue: 'SDV pending on AE severity', daysOpen: 12, criticality: 'High', owner: 'DM', status: 'Open', actionLabel: 'Inspect' },
       { id: 'SDV-003', subjectId: 'CA209-301-104-012', siteId: '104', visit: 'End of Study', form: 'Concomitant Meds', issue: 'SDV pending', daysOpen: 10, criticality: 'High', owner: 'CRA', status: 'In Progress', actionLabel: 'Inspect' },
-      { id: 'SDV-004', subjectId: 'CA209-301-317-002', siteId: '317', visit: 'Week 36', form: 'Labs', issue: 'SDR pending', daysOpen: 8, criticality: 'Medium', owner: 'DM', status: 'Open', actionLabel: 'Inspect' },
+      { id: 'SDV-004', subjectId: 'CA209-301-317-002', siteId: '317', visit: 'Week 36', form: 'Labs', issue: 'SDV pending', daysOpen: 8, criticality: 'Medium', owner: 'DM', status: 'Open', actionLabel: 'Inspect' },
     ],
   },
 ];
@@ -1583,14 +1583,14 @@ export const V3_ACTIONS: V3ActionRow[] = [
   { id: 'ACT-2', priority: 1, title: 'Resolve 12 endpoint-critical queries', domain: 'Query Resolution', studySite: 'Site 317 (DE)', siteId: '317', subjectId: 'CA209-301-317-006', owner: 'Data Management', dueDate: '04 Nov 2026', estDblImpactDays: -2, status: 'Open', actionLabel: 'Inspect' },
   { id: 'ACT-3', priority: 1, title: 'Resolve 2 SAE discrepancies (Argus vs EDC)', domain: 'Safety Reconciliation', studySite: 'Site 405 (KR)', siteId: '405', subjectId: 'CA209-301-405-014', owner: 'Safety Lead', dueDate: '05 Nov 2026', estDblImpactDays: -1, status: 'In Progress', actionLabel: 'Inspect' },
   { id: 'ACT-4', priority: 2, title: 'Obtain 18 outstanding PI signatures', domain: 'PI Signatures', studySite: 'Sites 104 / 317 / 405', siteId: '317', owner: 'Clinical Operations', dueDate: '07 Nov 2026', estDblImpactDays: -1, status: 'Open', actionLabel: 'Follow up' },
-  { id: 'ACT-5', priority: 2, title: 'Complete SDV for 3 critical subjects', domain: 'SDV / SDR', studySite: 'Site 208 (FR)', siteId: '208', subjectId: 'CA209-301-208-003', owner: 'CRA', dueDate: '06 Nov 2026', estDblImpactDays: -0.5, status: 'Open', actionLabel: 'Inspect' },
+  { id: 'ACT-5', priority: 2, title: 'Complete SDV for 3 critical subjects', domain: 'SDV', studySite: 'Site 208 (FR)', siteId: '208', subjectId: 'CA209-301-208-003', owner: 'CRA', dueDate: '06 Nov 2026', estDblImpactDays: -0.5, status: 'Open', actionLabel: 'Inspect' },
   { id: 'ACT-6', priority: 2, title: 'Review and close 6 major protocol deviations', domain: 'Protocol Deviations', studySite: 'Site 104 (US)', siteId: '104', subjectId: 'CA209-301-104-012', owner: 'Clinical Ops', dueDate: '10 Nov 2026', estDblImpactDays: -0.5, status: 'Open', actionLabel: 'Inspect' },
   { id: 'ACT-7', priority: 3, title: 'Complete coding for 25 pending MedDRA/WHODrug terms', domain: 'Medical Coding', studySite: 'Site 317 (DE)', siteId: '317', owner: 'Coding Lead', dueDate: '12 Nov 2026', estDblImpactDays: 0, status: 'In Progress', actionLabel: 'Track' },
   { id: 'ACT-8', priority: 3, title: 'Follow up eCOA missing assessments (Day 180)', domain: 'External Data', studySite: 'Site 405 (KR)', siteId: '405', subjectId: 'CA209-301-405-014', owner: 'Site / CRA', dueDate: '08 Nov 2026', estDblImpactDays: -0.5, status: 'Overdue', actionLabel: 'Escalate' },
   { id: 'ACT-9', priority: 2, title: 'Reconcile central imaging unreadable scan (W24)', domain: 'External Data', studySite: 'Site 317 (DE)', siteId: '317', owner: 'Vendor Manager', dueDate: '06 Nov 2026', estDblImpactDays: -0.5, status: 'Overdue', actionLabel: 'Escalate' },
   { id: 'ACT-10', priority: 2, title: 'Close 4 overdue lab range queries', domain: 'Query Resolution', studySite: 'Site 104 (US)', siteId: '104', owner: 'Data Management', dueDate: '05 Nov 2026', estDblImpactDays: -0.5, status: 'Overdue', actionLabel: 'Inspect' },
   { id: 'ACT-11', priority: 3, title: 'Verify ALT unit conversion in central lab feed', domain: 'External Data', studySite: 'Site 208 (FR)', siteId: '208', subjectId: 'CA209-301-208-003', owner: 'Data Management', dueDate: '09 Nov 2026', estDblImpactDays: 0, status: 'In Progress', actionLabel: 'Track' },
-  { id: 'ACT-12', priority: 3, title: 'Complete on-site SDV for Heidelberg cohort', domain: 'SDV / SDR', studySite: 'Site 344 (DE)', siteId: '344', owner: 'CRA', dueDate: '11 Nov 2026', estDblImpactDays: 0, status: 'Open', actionLabel: 'Assign' },
+  { id: 'ACT-12', priority: 3, title: 'Complete on-site SDV for Heidelberg cohort', domain: 'SDV', studySite: 'Site 344 (DE)', siteId: '344', owner: 'CRA', dueDate: '11 Nov 2026', estDblImpactDays: 0, status: 'Open', actionLabel: 'Assign' },
 ];
 
 export const V3_SIMULATION_SCENARIOS: SimulationScenarioInput[] = [

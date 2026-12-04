@@ -25,6 +25,8 @@
     resolvePortfolioStudyDbl,
     openTargetDblModal,
     formatDelayDays,
+    showPredictedDbl,
+    togglePredictedDbl,
   } from '../lib/targetDbl';
   import {
     readinessScope,
@@ -559,12 +561,22 @@
                 </button>
               </th>
               <th class="px-3 py-2 text-left">
-                <button type="button" on:click={() => toggleSort('targetDbl')} class="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
-                  <span>Target / Pred DBL</span>
-                  {#if sortField === 'targetDbl'}
-                    {#if sortDir === 'asc'}<ArrowUp size={11} class="text-blue-600" />{:else}<ArrowDown size={11} class="text-blue-600" />{/if}
-                  {:else}<ArrowUpDown size={10} class="text-slate-300" />{/if}
-                </button>
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" on:click={() => toggleSort('targetDbl')} class="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
+                    <span>{$showPredictedDbl ? 'Target / Pred DBL' : 'Target DBL'}</span>
+                    {#if sortField === 'targetDbl'}
+                      {#if sortDir === 'asc'}<ArrowUp size={11} class="text-blue-600" />{:else}<ArrowDown size={11} class="text-blue-600" />{/if}
+                    {:else}<ArrowUpDown size={10} class="text-slate-300" />{/if}
+                  </button>
+                  <button
+                    type="button"
+                    on:click={togglePredictedDbl}
+                    title="{$showPredictedDbl ? 'Hide Predicted DBL column values' : 'Show Predicted DBL dates'}"
+                    class="px-1.5 py-0.5 rounded text-[9px] font-semibold normal-case tracking-normal cursor-pointer {$showPredictedDbl ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-200/70 text-slate-600 hover:bg-slate-200'}"
+                  >
+                    {$showPredictedDbl ? 'Hide Pred' : '+ Pred'}
+                  </button>
+                </div>
               </th>
               <th class="px-3 py-2 text-right">
                 <button type="button" on:click={() => toggleSort('delayDays')} class="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
@@ -643,7 +655,9 @@
                       {formatDelayDays(st.rawDelayDays)}
                     </span>
                   </button>
-                  <div class="font-bold mt-0.5 {st.rawDelayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">{st.predictedDbl}</div>
+                  {#if $showPredictedDbl}
+                    <div class="font-bold mt-0.5 {st.rawDelayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">{st.predictedDbl}</div>
+                  {/if}
                 </td>
                 <td class="px-3 py-2.5 text-right font-mono font-bold {st.rawDelayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
                   {st.rawDelayDays > 0 ? `+${st.rawDelayDays}d` : `${st.rawDelayDays}d`}

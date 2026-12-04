@@ -12,6 +12,7 @@
     Filter,
     ChevronLeft,
     ChevronRight,
+    ChevronDown,
     CheckCircle2,
     Clock,
     AlertTriangle,
@@ -21,7 +22,13 @@
   } from '@lucide/svelte';
   import { V3_STUDY_META, V3_ACTIONS, V3_SIMULATION_SCENARIOS, type V3ActionRow } from '../data/v3Data';
   import { runDblSimulation, formatShortDate, type SimulationScenarioInput } from '../lib/dblEngine';
-  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import {
+    activeStudyDbl,
+    openTargetDblModal,
+    formatDelayDays,
+    showPredictedDbl,
+    togglePredictedDbl,
+  } from '../lib/targetDbl';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
 
   export let onSelectTab: (tab: string) => void;
@@ -276,10 +283,28 @@
         </button>
       </div>
       <div>
-        <div class="text-[10px] text-slate-400">Current P80 DBL</div>
-        <div class="font-bold {simOutput.baselineVarianceDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-          {$activeStudyDbl.predictedDbl} ({simOutput.baselineVarianceDays > 0 ? `+${simOutput.baselineVarianceDays}d` : `${simOutput.baselineVarianceDays}d`})
-        </div>
+        <div class="text-[10px] text-slate-400">Predicted DBL (P80)</div>
+        {#if $showPredictedDbl}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to collapse Predicted DBL"
+            class="inline-flex items-center gap-1 font-bold cursor-pointer {simOutput.baselineVarianceDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
+          >
+            <span>{$activeStudyDbl.predictedDbl} ({simOutput.baselineVarianceDays > 0 ? `+${simOutput.baselineVarianceDays}d` : `${simOutput.baselineVarianceDays}d`})</span>
+            <ChevronDown size={11} class="text-slate-400" />
+          </button>
+        {:else}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to expand Predicted DBL"
+            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer transition-colors"
+          >
+            <span>Show Predicted</span>
+            <ChevronRight size={10} />
+          </button>
+        {/if}
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Simulated DBL</div>

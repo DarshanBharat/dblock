@@ -17,6 +17,7 @@
     ShieldAlert,
     Filter,
     ChevronRight,
+    ChevronDown,
     ChevronLeft,
   } from '@lucide/svelte';
   import {
@@ -26,7 +27,13 @@
     countryFlag,
     type V3SiteSpec,
   } from '../data/v3Data';
-  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import {
+    activeStudyDbl,
+    openTargetDblModal,
+    formatDelayDays,
+    showPredictedDbl,
+    togglePredictedDbl,
+  } from '../lib/targetDbl';
   import { readinessScope, setReadinessScope, getSiteCriticalReadiness } from '../lib/readinessScope';
   import WorldMapWidgetV3 from './WorldMapWidgetV3.svelte';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
@@ -389,9 +396,27 @@
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Predicted DBL (P80)</div>
-        <div class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-          {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
-        </div>
+        {#if $showPredictedDbl}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to collapse Predicted DBL"
+            class="inline-flex items-center gap-1 font-bold cursor-pointer {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
+          >
+            <span>{$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})</span>
+            <ChevronDown size={11} class="text-slate-400" />
+          </button>
+        {:else}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to expand Predicted DBL"
+            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer transition-colors"
+          >
+            <span>Show Predicted</span>
+            <ChevronRight size={10} />
+          </button>
+        {/if}
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Hard Gate Blockers</div>

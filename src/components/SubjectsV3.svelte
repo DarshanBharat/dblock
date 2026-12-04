@@ -4,6 +4,7 @@
     Search,
     RotateCcw,
     ChevronRight,
+    ChevronDown,
     ChevronLeft,
     SlidersHorizontal,
     ArrowUpDown,
@@ -19,7 +20,13 @@
     Calendar,
   } from '@lucide/svelte';
   import { V3_STUDY_META, V3_SUBJECT_ROWS, V3_COUNTRY_SUMMARY, V3_SITES, countryFlag } from '../data/v3Data';
-  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import {
+    activeStudyDbl,
+    openTargetDblModal,
+    formatDelayDays,
+    showPredictedDbl,
+    togglePredictedDbl,
+  } from '../lib/targetDbl';
   import SubjectDrawerV3 from './SubjectDrawerV3.svelte';
   import MultiSelectFilter from './MultiSelectFilter.svelte';
 
@@ -105,7 +112,7 @@
     { match: 'Medical Coding', short: 'Medical Coding' },
     { match: 'PI Signatures', short: 'PI Signatures' },
     { match: 'Protocol Deviations', short: 'Protocol Deviations' },
-    { match: 'SDV / SDR', short: 'SDV / SDR' },
+    { match: 'SDV', short: 'SDV' },
   ];
 
   function toggleArrayItem(arr: string[], val: string): string[] {
@@ -371,9 +378,27 @@
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Predicted DBL</div>
-        <div class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-          {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
-        </div>
+        {#if $showPredictedDbl}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to collapse Predicted DBL"
+            class="inline-flex items-center gap-1 font-bold cursor-pointer {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
+          >
+            <span>{$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})</span>
+            <ChevronDown size={11} class="text-slate-400" />
+          </button>
+        {:else}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to expand Predicted DBL"
+            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer transition-colors"
+          >
+            <span>Show Predicted</span>
+            <ChevronRight size={10} />
+          </button>
+        {/if}
       </div>
     </div>
   </div>

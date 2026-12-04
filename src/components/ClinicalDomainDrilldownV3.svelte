@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowLeft, ChevronRight, ChevronLeft, Search, Info, SlidersHorizontal, RotateCcw, Filter, X, ArrowUpDown, ArrowUp, ArrowDown } from '@lucide/svelte';
+  import { ArrowLeft, ChevronRight, ChevronDown, ChevronLeft, Search, Info, SlidersHorizontal, RotateCcw, Filter, X, ArrowUpDown, ArrowUp, ArrowDown } from '@lucide/svelte';
   import { V3_DOMAINS, V3_STUDY_META, V3_SUBJECT_ROWS, countryFlag } from '../data/v3Data';
   import {
     v3DomainWeights,
@@ -7,7 +7,13 @@
     applyV3WeightPreset,
     normalizeV3Weights,
   } from '../lib/v3Weights';
-  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import {
+    activeStudyDbl,
+    openTargetDblModal,
+    formatDelayDays,
+    showPredictedDbl,
+    togglePredictedDbl,
+  } from '../lib/targetDbl';
   import {
     readinessScope,
     setReadinessScope,
@@ -119,7 +125,7 @@
     coding: ['medical coding'],
     pi_signatures: ['pi signatures', 'pi signature'],
     deviations: ['protocol deviations'],
-    sdv: ['sdv / sdr', 'sdv'],
+    sdv: ['sdv'],
   };
 
   interface DomainTemplateConfig {
@@ -184,7 +190,7 @@
       prefix: 'SDV',
       visits: ['Week 12', 'Week 24', 'Week 36', 'End of Study', 'Day 1'],
       forms: ['Tumor Assessment', 'Adverse Events', 'Concomitant Meds', 'Labs', 'Vital Signs', 'Safety Follow-up'],
-      issues: ['SDV pending (On-site)', 'SDR pending (Remote)', 'Critical field SDV pending', 'Pending CRA verification'],
+      issues: ['SDV pending (On-site)', 'SDV pending (Remote)', 'Critical field SDV pending', 'Pending CRA verification'],
       owners: ['CRA', 'DM', 'Site / CRA'],
     },
   };
@@ -778,12 +784,30 @@
           </span>
         </button>
         <span class="text-slate-300">|</span>
-        <span>
-          Predicted DBL:
-          <span class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-            {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
-          </span>
-        </span>
+        {#if $showPredictedDbl}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to collapse Predicted DBL"
+            class="inline-flex items-center gap-1 cursor-pointer hover:opacity-80"
+          >
+            <span>Predicted DBL:</span>
+            <span class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+              {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
+            </span>
+            <ChevronDown size={11} class="text-slate-400" />
+          </button>
+        {:else}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to expand Predicted DBL"
+            class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer"
+          >
+            <span>Show Predicted DBL</span>
+            <ChevronRight size={10} />
+          </button>
+        {/if}
         <span class="text-slate-300">|</span>
         <span class="text-[10px] text-slate-400">Last refreshed: {V3_STUDY_META.lastRefreshed}</span>
       </div>
@@ -809,7 +833,7 @@
             on:click={() => applyV3WeightPreset('balanced')}
             class="px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-700 cursor-pointer"
           >
-            Balanced
+            Equal (12.5%)
           </button>
           <button
             type="button"
@@ -864,7 +888,7 @@
                 type="range"
                 min="0"
                 max="50"
-                step="1"
+                step="0.5"
                 bind:value={$v3DomainWeights[dom.id]}
                 class="w-full accent-blue-600 cursor-pointer"
                 aria-label="{dom.name} weightage"

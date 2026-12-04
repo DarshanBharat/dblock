@@ -7,6 +7,7 @@
     Info,
     CheckCircle2,
     ChevronRight,
+    ChevronDown,
     FileText,
     SlidersHorizontal,
     RotateCcw,
@@ -26,7 +27,13 @@
     applyV3WeightPreset,
     normalizeV3Weights,
   } from '../lib/v3Weights';
-  import { activeStudyDbl, openTargetDblModal, formatDelayDays } from '../lib/targetDbl';
+  import {
+    activeStudyDbl,
+    openTargetDblModal,
+    formatDelayDays,
+    showPredictedDbl,
+    togglePredictedDbl,
+  } from '../lib/targetDbl';
   import {
     readinessScope,
     setReadinessScope,
@@ -190,9 +197,27 @@
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Predicted DBL (P80)</div>
-        <div class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-          {$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})
-        </div>
+        {#if $showPredictedDbl}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to collapse Predicted DBL"
+            class="inline-flex items-center gap-1 font-bold cursor-pointer {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}"
+          >
+            <span>{$activeStudyDbl.predictedDbl} ({$activeStudyDbl.delayDays > 0 ? `+${$activeStudyDbl.delayDays}d` : `${$activeStudyDbl.delayDays}d`})</span>
+            <ChevronDown size={11} class="text-slate-400" />
+          </button>
+        {:else}
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            title="Click to expand Predicted DBL"
+            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200/80 text-[10px] font-semibold text-slate-600 cursor-pointer transition-colors"
+          >
+            <span>Show Predicted</span>
+            <ChevronRight size={10} />
+          </button>
+        {/if}
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Prob. of Meeting DBL</div>
@@ -274,32 +299,46 @@
       </div>
     </div>
 
-    <!-- Card 2: Predicted DBL Date (P80) -->
+    <!-- Card 2: Target DBL & Collapsible Predicted DBL -->
     <div class="bg-white rounded-xl border border-slate-200/80 p-2.5 shadow-xs flex flex-col justify-between">
       <div>
-        <div class="text-[11px] font-medium text-slate-500">Predicted DBL Date (P80)</div>
-        <div class="mt-0.5 flex items-baseline gap-2">
-          <span class="text-xl font-bold text-slate-900">{$activeStudyDbl.predictedDbl}</span>
-          <span class="text-[11px] font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
-            {formatDelayDays($activeStudyDbl.delayDays, true)}
-          </span>
-        </div>
+        <div class="text-[11px] font-medium text-slate-500">Target DBL Date</div>
         <button
           type="button"
           on:click={() => openTargetDblModal()}
           title="Click to adjust Target DBL / simulate delay (defaults to Predicted DBL)"
-          class="mt-1.5 inline-flex items-center gap-1 text-[10px] text-slate-600 hover:text-blue-700 cursor-pointer group"
+          class="mt-0.5 flex flex-wrap items-baseline gap-2 text-left cursor-pointer group"
         >
-          <Calendar size={10} class="text-blue-500 shrink-0" />
-          <span class="underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-2">
-            Target DBL: <strong class="text-slate-800 group-hover:text-blue-700">{$activeStudyDbl.targetDbl}</strong>
-          </span>
-          <span class="px-1 py-0.25 rounded text-[9px] font-bold {$activeStudyDbl.delayDays > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-700'}">
-            {formatDelayDays($activeStudyDbl.delayDays)}
+          <span class="text-xl font-bold text-slate-900 group-hover:text-blue-700 underline decoration-dotted decoration-slate-300 group-hover:decoration-blue-500 underline-offset-4">{$activeStudyDbl.targetDbl}</span>
+          <span class="text-[11px] font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+            {formatDelayDays($activeStudyDbl.delayDays, true)}
           </span>
         </button>
-        <div class="mt-0.5 text-[10px] text-slate-500">
-          Confidence: <span class="font-semibold text-slate-700">{V3_STUDY_META.confidence}</span> · P50: 19 Dec · P90: 23 Dec
+
+        <div class="mt-1.5">
+          <button
+            type="button"
+            on:click={togglePredictedDbl}
+            class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-blue-700 cursor-pointer"
+          >
+            {#if $showPredictedDbl}
+              <ChevronDown size={11} />
+              <span>Hide Predicted DBL (P80)</span>
+            {:else}
+              <ChevronRight size={11} />
+              <span>Show Predicted DBL (P80)</span>
+            {/if}
+          </button>
+          {#if $showPredictedDbl}
+            <div class="mt-1 rounded-md bg-slate-50 border border-slate-100 px-2 py-1 text-[10px]">
+              <div class="font-bold {$activeStudyDbl.delayDays > 0 ? 'text-rose-600' : 'text-emerald-600'}">
+                Predicted: {$activeStudyDbl.predictedDbl}
+              </div>
+              <div class="text-slate-500">
+                Confidence: <span class="font-semibold text-slate-700">{V3_STUDY_META.confidence}</span> · P50: 19 Dec · P90: 23 Dec
+              </div>
+            </div>
+          {/if}
         </div>
       </div>
       <div class="mt-2 pt-1.5 border-t border-slate-100">
@@ -308,7 +347,7 @@
           on:click={() => openTargetDblModal()}
           class="w-full inline-flex items-center justify-between text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
         >
-          <span>Simulate DBL Recovery</span>
+          <span class="inline-flex items-center gap-1"><Calendar size={11} /> Adjust / Simulate DBL</span>
           <ChevronRight size={11} />
         </button>
       </div>
@@ -424,7 +463,7 @@
               on:click={() => applyV3WeightPreset('balanced')}
               class="px-2 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 cursor-pointer"
             >
-              Balanced
+              Equal (12.5%)
             </button>
             <button
               type="button"
@@ -508,12 +547,12 @@
                         type="range"
                         min="0"
                         max="50"
-                        step="1"
+                        step="0.5"
                         bind:value={$v3DomainWeights[dom.id]}
                         class="w-16 accent-blue-600 cursor-pointer"
                         aria-label="{dom.name} weightage"
                       />
-                      <span class="font-mono font-bold text-blue-700 w-7 text-right">{w}%</span>
+                      <span class="font-mono font-bold text-blue-700 w-9 text-right">{w}%</span>
                     </div>
                   {:else}
                     <span class="font-mono font-semibold text-slate-600">{w}%</span>
