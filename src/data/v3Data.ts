@@ -1170,11 +1170,8 @@ export const V3_DOMAINS: DomainSpec[] = [
     donutCenterLabel: 'open queries',
     donutCenterValue: '68',
     donutSegments: [
-      { label: 'Endpoint / Safety', count: 16, pct: 24, color: '#ef4444' },
+      { label: 'Endpoint / Safety', count: 54, pct: 79, color: '#ef4444' },
       { label: 'Vendor Queries', count: 14, pct: 21, color: '#8b5cf6' },
-      { label: 'High Priority', count: 18, pct: 26, color: '#f59e0b' },
-      { label: 'Medium Priority', count: 12, pct: 18, color: '#3b82f6' },
-      { label: 'Low Priority', count: 8, pct: 11, color: '#10b981' },
     ],
     insights: [
       '14 endpoint-critical & vendor queries remain open (incl. 4 critical vendor queries). Oldest is 16 days.',
