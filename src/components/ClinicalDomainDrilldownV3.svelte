@@ -188,7 +188,7 @@
       prefix: 'PD',
       visits: ['Visit Window', 'Eligibility', 'Concomitant Med', 'Procedure', 'Dosing'],
       forms: ['Visit outside allowed window', 'Missed ECG / Lab assessment', 'Concomitant medication review', 'Study drug compliance check'],
-      issues: ['Important · Under CRA review', 'Minor · Awaiting classification', 'Major · Pending medical monitor review'],
+      issues: ['Critical · Pending medical monitor review', 'Major · Under CRA review', 'Minor · Pending DM confirmation'],
       owners: ['Clinical Ops', 'Medical Monitor', 'DM', 'CRA'],
     },
     sdv: {
