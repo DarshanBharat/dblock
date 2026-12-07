@@ -595,13 +595,31 @@
     function pickSegmentForExisting(rec: { visit: string; form: string; issue: string; criticality: string }): string {
       if (!segments.length) return '';
       const hay = `${rec.visit} ${rec.form} ${rec.issue} ${rec.criticality}`.toLowerCase();
+      const generic = new Set(['query', 'queries', 'form', 'forms', 'other', 'others']);
+      let bestLabel = '';
+      let bestScore = 0;
       for (const seg of segments) {
         if ((remainingBySeg.get(seg.label) || 0) <= 0) continue;
-        const words = seg.label.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
-        if (words.some((w) => hay.includes(w))) {
-          remainingBySeg.set(seg.label, (remainingBySeg.get(seg.label) || 1) - 1);
-          return seg.label;
+        const tokens = seg.label
+          .toLowerCase()
+          .split(/[^a-z0-9]+/)
+          .filter((w) => w.length >= 2 && !generic.has(w));
+        let score = 0;
+        for (const t of tokens) {
+          if (t.length <= 3) {
+            if (new RegExp(`\\b${t}\\b`).test(hay)) score += 2;
+          } else if (hay.includes(t)) {
+            score += 2;
+          }
         }
+        if (score > bestScore) {
+          bestScore = score;
+          bestLabel = seg.label;
+        }
+      }
+      if (bestLabel) {
+        remainingBySeg.set(bestLabel, (remainingBySeg.get(bestLabel) || 1) - 1);
+        return bestLabel;
       }
       for (const seg of segments) {
         if ((remainingBySeg.get(seg.label) || 0) > 0) {
@@ -1152,11 +1170,11 @@
                 on:click={() => handleDonutClick(seg.label)}
                 on:mouseenter={() => (hoveredDonutIdx = idx)}
                 on:mouseleave={() => (hoveredDonutIdx = null)}
-                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {isSel ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : seg.label === 'Vendor Queries' ? 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
+                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {isSel ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : seg.label === 'External Data Query' ? 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
               >
                 <span class="w-2 h-2 rounded-full shrink-0" style="background:{seg.color}"></span>
                 <span>{seg.label}</span>
-                <span class="px-1 rounded-full text-[10px] font-bold {isSel ? 'bg-white/20 text-white' : seg.label === 'Vendor Queries' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-500'}">{seg.count}</span>
+                <span class="px-1 rounded-full text-[10px] font-bold {isSel ? 'bg-white/20 text-white' : seg.label === 'External Data Query' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-500'}">{seg.count}</span>
               </button>
             {/each}
           </div>
@@ -1311,6 +1329,36 @@
               </div>
               <div class="mt-1 text-[10px] text-slate-500">
                 MedDRA <strong class="text-slate-700">{codingDictSplit.meddraPct}%</strong> · WHODrug <strong class="text-slate-700">{codingDictSplit.whodrugPct}%</strong>
+              </div>
+            </button>
+          {:else if currentDomain.id === 'external_data'}
+            <button
+              type="button"
+              on:click={() => { subTab = 'details'; criticalityFilters = !isCriticalOnlyDomain && isCriticalScope ? ['Critical'] : []; pendingPage = 1; }}
+              title="Click to inspect all {segmentPendingRecords.length} {!isCriticalOnlyDomain && isCriticalScope ? 'critical ' : ''}pending records"
+              class="text-left rounded-lg border border-slate-200/80 hover:border-blue-300 p-2.5 bg-slate-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-medium text-slate-500 truncate">
+                  {selectedDonutSegments.length === 1
+                    ? `${selectedDonutSegments[0]} · Pending`
+                    : !isCriticalOnlyDomain && isCriticalScope
+                    ? 'Critical Pending Records'
+                    : 'Pending Records'}
+                </span>
+                <span class="px-1.5 py-0.25 rounded text-[9px] font-bold shrink-0 {isCriticalScope ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-slate-200/80 text-slate-700'}">
+                  {isCriticalScope ? 'Critical Only' : 'All Pending'}
+                </span>
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                <span class="text-xl font-bold text-slate-900">{segmentPendingRecords.length.toLocaleString()}</span>
+                <span class="text-xs font-semibold text-slate-400">
+                  / {domainTotalExpected.toLocaleString()} {!isCriticalOnlyDomain && isCriticalScope ? 'critical' : 'total'}
+                </span>
+                <span class="text-[10px] font-bold text-rose-600">({domainRemainingPct}% left)</span>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-500">
+                <strong class="text-slate-700">{domainTotalCompleted.toLocaleString()}</strong> {!isCriticalOnlyDomain && isCriticalScope ? 'critical reconciled' : 'reconciled'} · {segmentSubjectCount} subjects
               </div>
             </button>
           {:else}
