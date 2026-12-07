@@ -1150,36 +1150,6 @@
           </span>
         </div>
 
-        {#if currentDomain.id === 'queries'}
-          <div class="mb-2.5 pb-2 border-b border-slate-100 flex flex-wrap items-center gap-1.5">
-            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
-              <Filter size={11} /> Query Category
-            </span>
-            <button
-              type="button"
-              on:click={() => { selectedDonutSegments = []; subjectPage = 1; pendingPage = 1; }}
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {selectedDonutSegments.length === 0 ? 'bg-blue-600 text-white border-blue-600 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
-            >
-              <span>All Queries</span>
-              <span class="px-1 rounded-full text-[10px] font-bold {selectedDonutSegments.length === 0 ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">{scopedDonutRecords.length}</span>
-            </button>
-            {#each activeDonutSegments as seg, idx}
-              {@const isSel = selectedDonutSegments.includes(seg.label)}
-              <button
-                type="button"
-                on:click={() => handleDonutClick(seg.label)}
-                on:mouseenter={() => (hoveredDonutIdx = idx)}
-                on:mouseleave={() => (hoveredDonutIdx = null)}
-                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border transition-all cursor-pointer {isSel ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : seg.label === 'External Data Query' ? 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'}"
-              >
-                <span class="w-2 h-2 rounded-full shrink-0" style="background:{seg.color}"></span>
-                <span>{seg.label}</span>
-                <span class="px-1 rounded-full text-[10px] font-bold {isSel ? 'bg-white/20 text-white' : seg.label === 'External Data Query' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-500'}">{seg.count}</span>
-              </button>
-            {/each}
-          </div>
-        {/if}
-
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
           {#if currentDomain}
             {@const domDual = getDomainReadinessDual(currentDomain)}

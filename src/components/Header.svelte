@@ -125,7 +125,7 @@
         on:click={() => (profileMenuOpen = !profileMenuOpen)}
         aria-haspopup="menu"
         aria-expanded={profileMenuOpen}
-        aria-label="Darshan Bharat, Developer"
+        aria-label="Darshan Bharat, Data Manager"
         class="flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 hover:bg-slate-100/90 transition-colors cursor-pointer"
       >
         <div class="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[11px] font-semibold text-white" aria-hidden="true">
@@ -133,7 +133,7 @@
         </div>
         <div class="hidden text-left xl:block" aria-hidden="true">
           <strong class="block text-[11px] font-semibold leading-tight text-slate-900">Darshan Bharat</strong>
-          <small class="mt-0.5 block text-[10px] leading-none text-slate-500">Developer</small>
+          <small class="mt-0.5 block text-[10px] leading-none text-slate-500">Data Manager</small>
         </div>
         <ChevronDown size={11} class="text-slate-400 transition-transform {profileMenuOpen ? 'rotate-180' : ''}" aria-hidden="true" />
       </button>
@@ -145,7 +145,7 @@
         >
           <div class="px-2.5 py-1.5 border-b border-slate-100 xl:hidden">
             <div class="text-[11px] font-semibold text-slate-900 leading-tight">Darshan Bharat</div>
-            <div class="text-[10px] text-slate-500">Developer</div>
+            <div class="text-[10px] text-slate-500">Data Manager</div>
           </div>
           <button
             type="button"
