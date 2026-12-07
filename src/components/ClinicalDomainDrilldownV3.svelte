@@ -995,8 +995,6 @@
             <ChevronRight size={10} />
           </button>
         {/if}
-        <span class="text-slate-300">|</span>
-        <span class="text-[10px] text-slate-400">Last refreshed: {V3_STUDY_META.lastRefreshed}</span>
       </div>
     </div>
   </div>

@@ -53,7 +53,7 @@
             </span>
           </div>
           <div class="text-[11px] text-slate-500 mt-1">
-            Site {subject.siteId} · {countryFlag(subject.country)} {subject.country} · Current Status: <span class="font-semibold text-slate-700">{subject.status}</span> · Randomization {subject.keyInfo.randomization} · {subject.keyInfo.arm}
+            Site {subject.siteId} · {countryFlag(subject.country)} {subject.country} · Current Status: <span class="font-semibold text-slate-700">{subject.status}</span> · {subject.keyInfo.arm}
           </div>
         </div>
         <button
@@ -122,8 +122,6 @@
               <div class="text-xs font-bold text-slate-900 mb-1.5">Key Information</div>
               <div class="flex justify-between"><span class="text-slate-500">Age / Sex</span><span class="font-medium text-slate-800">{subject.keyInfo.ageSex}</span></div>
               <div class="flex justify-between"><span class="text-slate-500">Investigator</span><span class="font-medium text-slate-800">{subject.keyInfo.investigator}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Enrolment Date</span><span class="font-medium text-slate-800">{subject.keyInfo.enrolmentDate}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">Analysis Set</span><span class="font-medium text-slate-800">{subject.keyInfo.analysisSet}</span></div>
             </div>
           </div>
         {/if}

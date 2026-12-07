@@ -155,7 +155,6 @@
             <FileText size={12} /> Generate Executive Report
           </button>
         </div>
-        <span class="text-[10px] text-slate-400">Last refreshed: {V3_STUDY_META.lastRefreshed}</span>
       </div>
     </div>
 

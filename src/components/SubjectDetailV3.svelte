@@ -236,8 +236,8 @@
       </div>
     </div>
 
-    <!-- 8-Column Subject Clinical & DBL Metadata Strip -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-2 text-[11px]">
+    <!-- 5-Column Subject Clinical & DBL Metadata Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-2 text-[11px]">
       <div>
         <div class="text-[10px] text-slate-400">Country</div>
         <div class="font-semibold text-slate-800">{countryFlag(subject.country)} {subject.country}</div>
@@ -253,18 +253,6 @@
       <div>
         <div class="text-[10px] text-slate-400">Age / Sex</div>
         <div class="font-semibold text-slate-800">{subject.keyInfo.ageSex}</div>
-      </div>
-      <div>
-        <div class="text-[10px] text-slate-400">Analysis Set</div>
-        <div class="font-semibold text-slate-800">{subject.keyInfo.analysisSet} {subject.lockPopulation ? '(Lock Pop)' : ''}</div>
-      </div>
-      <div>
-        <div class="text-[10px] text-slate-400">Randomization</div>
-        <div class="font-semibold text-slate-800">{subject.keyInfo.randomization}</div>
-      </div>
-      <div>
-        <div class="text-[10px] text-slate-400">Enrolment Date</div>
-        <div class="font-semibold text-slate-800">{subject.keyInfo.enrolmentDate}</div>
       </div>
       <div>
         <div class="text-[10px] text-slate-400">Last Visit Date</div>

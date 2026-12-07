@@ -332,7 +332,6 @@
             <SlidersHorizontal size={12} /> Simulate Subject Impact
           </button>
         </div>
-        <span class="text-[10px] text-slate-400">Last refreshed: {V3_STUDY_META.lastRefreshed}</span>
       </div>
     </div>
 
