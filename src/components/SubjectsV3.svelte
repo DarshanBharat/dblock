@@ -110,9 +110,9 @@
     { match: 'External Data Reconciliation', short: 'External Data Reconciliation' },
     { match: 'Safety Reconciliation', short: 'Safety Reconciliation' },
     { match: 'Medical Coding', short: 'Medical Coding' },
-    { match: 'PI Signatures', short: 'PI Signatures' },
     { match: 'Protocol Deviations', short: 'Protocol Deviations' },
     { match: 'SDV', short: 'SDV' },
+    { match: 'PI Signatures', short: 'PI Signatures' },
   ];
 
   function toggleArrayItem(arr: string[], val: string): string[] {

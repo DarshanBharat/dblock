@@ -59,9 +59,9 @@ export const STANDARD_DOMAIN_IDS = [
   'external_data',
   'safety',
   'coding',
-  'pi_signatures',
   'deviations',
   'sdv',
+  'pi_signatures',
 ] as const;
 
 export const DEFAULT_INTERVALS: TargetInterval[] = [
